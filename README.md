@@ -106,7 +106,7 @@ Early Warning System
 | [`study_period_selection.ipynb`](notebooks/study_period_selection.ipynb) | Diagnostic plots (RED transitions per month, risk set, reported covariates, Kaplan–Meier) used to choose the end of the study period (`END_DATE = 2022-06-30`). |
 | [`missing_imputation.ipynb`](notebooks/missing_imputation.ipynb) | Demonstrates the complete missing-value imputation pipeline from the raw OWID dataset to the final modeling datasets. |
 | [`fitting_cox_model.ipynb`](notebooks/fitting_cox_model.ipynb) | Fits the proposed time-varying Cox model and reproduces the experimental results reported in the manuscript. |
-| [`early_warning_system.ipynb`](notebooks/early_warning_system.ipynb) | Demonstrates the deployment of the proposed survival model as an early warning system. |
+| [`early_warning_system.ipynb`](notebooks/early_warning_system.ipynb) | Demonstrates the deployment of the proposed survival model as an early warning system. The MissForest imputation is refitted inside every LOOCV fold, see below. |
 
 ---
 
@@ -118,6 +118,20 @@ Early Warning System
 | [`model.py`](src/model.py) | Implementation of the time-varying Cox survival model. |
 | [`study_period.py`](src/study_period.py) | Truncation of the data at the chosen end date and the diagnostic figures. |
 | [`metric.py`](src/metric.py) | Evaluation metrics and utility functions. |
+| [`imputation.py`](src/imputation.py) | MissForest with a fit/transform split, so that stage-2 imputation can be fitted on the training countries of a fold only. |
+| [`early_warning.py`](src/early_warning.py) | LOOCV evaluation of the early warning system with in-fold imputation. |
+
+### Imputation in the regression vs. the early warning analysis
+
+- **Regression** (`fitting_cox_model.ipynb`): unchanged, uses the MissForest imputation of the whole data set (`data/time-*-MissForest.csv`).
+- **Early warning** (`early_warning_system.ipynb`): only the manual stage-1 imputation (`data/owid.csv`) is shared by all folds. MissForest (stage 2) is fitted on the training countries of each fold and applied to the held-out countries, so the held-out countries never inform the imputation. The long runs are done by
+
+  ```bash
+  python scripts/run_early_warning_cv.py loocv    # leave-one-country-out, about 5 h on 4 cores
+  python scripts/run_early_warning_cv.py summary  # CSV tables in results/early_warning/
+  ```
+
+  and cached per country in `results/early_warning/loocv/`, which the notebook reads.
 
 ---
 
@@ -141,7 +155,7 @@ Early Warning System
    0. `study_period_selection.ipynb` (choice of `END_DATE`; set `END_DATE = None` in the other notebooks to reproduce the full-period analysis)
    1. `missing_imputation.ipynb`
    2. `fitting_cox_model.ipynb`
-   3. `early_warning_system.ipynb`
+   3. `scripts/run_early_warning_cv.py loocv` (long; results are cached), then `early_warning_system.ipynb`
 
 ---
 
