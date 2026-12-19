@@ -198,3 +198,47 @@ def nested_cv(idp: DataFrame, curves: Dict[str, DataFrame], scores: Optional[Dat
                                                threshold=[rule["thresholds"][n] for n, _ in levels]))
         decisions.append(dec)
     return rules, pd.concat(summaries, ignore_index=True), pd.concat(decisions, ignore_index=True)
+
+
+# ---------------------------------------------------------------------------
+# One complete run (steps 1-7) for a given configuration, saved to disk
+# ---------------------------------------------------------------------------
+def run_experiment(idp: DataFrame, curves: Dict[str, DataFrame], levels=LEVELS,
+                   min_lead: int = MIN_LEAD, out_dir: Optional[str] = None, name: str = "",
+                   n_splits: int = 5, random_state: int = 42, tol: float = TOL,
+                   n_boot: int = 2000) -> Dict:
+    """Steps 1-7 for one configuration (FPR caps per level, minimal lead time L).
+
+    Saves, if ``out_dir`` is given: config.csv, nested_cv_per_fold.csv, nested_cv_pooled.csv,
+    nested_cv_decisions.csv, final_rule.csv, selection_table_all_countries.csv.
+    """
+    import os
+    idp = idp.assign(status=idp["status"].astype(int))
+    scores = score_matrix(idp, curves, min_lead=min_lead)
+    status = idp.set_index("iso_code")["status"]
+    rules, per_fold, decisions = nested_cv(idp, curves, scores, n_splits, random_state, levels, tol,
+                                           min_lead)
+    pooled = summarize(decisions).merge(bootstrap_ci(decisions, n_boot=n_boot), on="level")
+    final = select_rule(scores, status, levels, tol)
+    final_df = pd.DataFrame([{"k": final["k"], "level": n, "alpha": a,
+                              "threshold": final["thresholds"][n],
+                              "TPR_selection": final["train"][n]["TPR"],
+                              "FPR_selection": final["train"][n]["FPR"]} for n, a in levels])
+    never = idp[(idp["status"] == 1) & (idp["duration"] <= min_lead)]["iso_code"].tolist()
+    config = pd.DataFrame([{"experiment": name, "min_lead": min_lead, "n_splits": n_splits,
+                            "random_state": random_state, "tol": tol, "n_boot": n_boot,
+                            **{f"alpha_{n}": a for n, a in levels},
+                            "never_detectable_RED": len(never),
+                            "never_detectable_iso": " ".join(never),
+                            "fold_k": " ".join(str(r["k"]) for r in rules)}])
+    if out_dir is not None:
+        os.makedirs(out_dir, exist_ok=True)
+        config.to_csv(os.path.join(out_dir, "config.csv"), index=False)
+        per_fold.to_csv(os.path.join(out_dir, "nested_cv_per_fold.csv"), index=False)
+        pooled.to_csv(os.path.join(out_dir, "nested_cv_pooled.csv"), index=False)
+        decisions.to_csv(os.path.join(out_dir, "nested_cv_decisions.csv"), index=False)
+        final_df.to_csv(os.path.join(out_dir, "final_rule.csv"), index=False)
+        final["table"].to_csv(os.path.join(out_dir, "selection_table_all_countries.csv"), index=False)
+    return {"name": name, "config": config, "rules": rules, "per_fold": per_fold,
+            "pooled": pooled, "decisions": decisions, "final": final, "final_df": final_df,
+            "scores": scores}
