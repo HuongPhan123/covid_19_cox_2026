@@ -120,6 +120,7 @@ Early Warning System
 | [`metric.py`](src/metric.py) | Evaluation metrics and utility functions. |
 | [`imputation.py`](src/imputation.py) | MissForest with a fit/transform split, so that stage-2 imputation can be fitted on the training countries of a fold only. |
 | [`early_warning.py`](src/early_warning.py) | LOOCV evaluation of the early warning system with in-fold imputation. |
+| [`alert_threshold.py`](src/alert_threshold.py) | Automatic choice of the window $k$ and of the three alert thresholds (FPR caps 30% / 15% / 5%, lead time ≥ 30 days), evaluated by nested 5-fold cross-validation with country-level bootstrap CIs (Section 5 of `early_warning_system.ipynb`, tables in `results/early_warning/threshold_selection/`). |
 
 ### Imputation in the regression vs. the early warning analysis
 
