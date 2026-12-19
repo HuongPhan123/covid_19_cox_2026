@@ -25,6 +25,7 @@ ALT (average lead time) = mean over detected RED countries of T_i - (first admis
 R_i(t, k) > threshold); by construction it is at least L days.
 """
 import math
+import time
 from typing import Dict, List, Optional, Sequence
 
 import numpy as np
@@ -191,9 +192,14 @@ def nested_cv(idp: DataFrame, curves: Dict[str, DataFrame], scores: Optional[Dat
     rules, summaries, decisions = [], [], []
     for f, (tr, te) in enumerate(skf.split(idp, idp["status"]), 1):
         idp_tr, idp_te = idp.iloc[tr], idp.iloc[te]
+        t0 = time.perf_counter()
         rule = select_rule(scores.loc[idp_tr["iso_code"]], status, levels, tol)
+        t1 = time.perf_counter()
         dec = apply_rule(idp_te, curves, scores, rule, min_lead).assign(fold=f)
-        rules.append({"fold": f, **{k: v for k, v in rule.items() if k != "table"}})
+        t2 = time.perf_counter()
+        rules.append({"fold": f, **{k: v for k, v in rule.items() if k != "table"},
+                      "n_train": len(idp_tr), "n_test": len(idp_te),
+                      "time_select_s": t1 - t0, "time_apply_s": t2 - t1})
         summaries.append(summarize(dec).assign(fold=f, k=rule["k"],
                                                threshold=[rule["thresholds"][n] for n, _ in levels]))
         decisions.append(dec)
@@ -210,16 +216,37 @@ def run_experiment(idp: DataFrame, curves: Dict[str, DataFrame], levels=LEVELS,
     """Steps 1-7 for one configuration (FPR caps per level, minimal lead time L).
 
     Saves, if ``out_dir`` is given: config.csv, nested_cv_per_fold.csv, nested_cv_pooled.csv,
-    nested_cv_decisions.csv, final_rule.csv, selection_table_all_countries.csv.
+    nested_cv_decisions.csv, final_rule.csv, selection_table_all_countries.csv, timing.csv
+    (wall-clock seconds per outer fold and per step).
     """
     import os
     idp = idp.assign(status=idp["status"].astype(int))
+    clock = {"start": time.perf_counter()}
     scores = score_matrix(idp, curves, min_lead=min_lead)
+    clock["scores"] = time.perf_counter()
     status = idp.set_index("iso_code")["status"]
     rules, per_fold, decisions = nested_cv(idp, curves, scores, n_splits, random_state, levels, tol,
                                            min_lead)
+    clock["nested_cv"] = time.perf_counter()
     pooled = summarize(decisions).merge(bootstrap_ci(decisions, n_boot=n_boot), on="level")
+    clock["bootstrap"] = time.perf_counter()
     final = select_rule(scores, status, levels, tol)
+    clock["final"] = time.perf_counter()
+    timing = pd.DataFrame(
+        [{"experiment": name, "step": f"outer fold {r['fold']}", "n_train": r["n_train"],
+          "n_test": r["n_test"], "time_select_s": r["time_select_s"],
+          "time_apply_s": r["time_apply_s"], "time_s": r["time_select_s"] + r["time_apply_s"]}
+         for r in rules]
+        + [{"experiment": name, "step": "steps 2-3: scores M_i(k), all countries and k",
+            "time_s": clock["scores"] - clock["start"]},
+           {"experiment": name, "step": "step 6: nested CV, all outer folds",
+            "time_s": clock["nested_cv"] - clock["scores"]},
+           {"experiment": name, "step": f"step 6: bootstrap CIs ({n_boot} resamples)",
+            "time_s": clock["bootstrap"] - clock["nested_cv"]},
+           {"experiment": name, "step": "step 7: final rule, all countries",
+            "time_s": clock["final"] - clock["bootstrap"]},
+           {"experiment": name, "step": "total (steps 2-7)",
+            "time_s": clock["final"] - clock["start"]}])
     final_df = pd.DataFrame([{"k": final["k"], "level": n, "alpha": a,
                               "threshold": final["thresholds"][n],
                               "TPR_selection": final["train"][n]["TPR"],
@@ -239,6 +266,7 @@ def run_experiment(idp: DataFrame, curves: Dict[str, DataFrame], levels=LEVELS,
         decisions.to_csv(os.path.join(out_dir, "nested_cv_decisions.csv"), index=False)
         final_df.to_csv(os.path.join(out_dir, "final_rule.csv"), index=False)
         final["table"].to_csv(os.path.join(out_dir, "selection_table_all_countries.csv"), index=False)
-    return {"name": name, "config": config, "rules": rules, "per_fold": per_fold,
+        timing.to_csv(os.path.join(out_dir, "timing.csv"), index=False)
+    return {"timing": timing, "name": name, "config": config, "rules": rules, "per_fold": per_fold,
             "pooled": pooled, "decisions": decisions, "final": final, "final_df": final_df,
             "scores": scores}

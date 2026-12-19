@@ -130,6 +130,7 @@ Early Warning System
   ```bash
   python scripts/run_early_warning_cv.py loocv    # leave-one-country-out, about 5 h on 4 cores
   python scripts/run_early_warning_cv.py summary  # CSV tables in results/early_warning/
+  python scripts/timing_report.py                 # computation-time tables (results/early_warning/timing/)
   ```
 
   and cached per country in `results/early_warning/loocv/`, which the notebook reads.

@@ -10,6 +10,7 @@ can be resumed.
 """
 import os
 import pickle
+import time
 from typing import Dict, List, Optional, Sequence
 
 import numpy as np
@@ -190,13 +191,19 @@ def _load(path):
 
 
 def _imputed_fit_predict(stage1, idp, train_iso, test_iso, cutting_points, l2_pen, l1_pen,
-                         n_jobs, random_state=42):
+                         n_jobs, random_state=42, timing: Optional[dict] = None):
+    t0 = time.perf_counter()
     tdp_train, tdp_test = impute_fold(stage1, train_iso, test_iso, random_state=random_state,
                                       n_jobs=n_jobs)
+    t1 = time.perf_counter()
     idp_train = idp[idp["iso_code"].isin(train_iso)]
     idp_test = idp[idp["iso_code"].isin(test_iso)]
     curves, _ = fit_and_predict(tdp_train, idp_train, tdp_test, idp_test,
                                 cutting_points, l2_pen, l1_pen)
+    t2 = time.perf_counter()
+    if timing is not None:
+        timing.update({"time_missforest_s": t1 - t0, "time_cox_fit_predict_s": t2 - t1,
+                       "time_total_s": t2 - t0})
     return curves
 
 
@@ -212,8 +219,15 @@ def run_loocv(stage1: DataFrame, idp: DataFrame, cutting_points: List[int], l2_p
             curves[iso] = _load(path)
             continue
         train = [x for x in isos if x != iso]
-        c = _imputed_fit_predict(stage1, idp, train, [iso], cutting_points, l2_pen, l1_pen, n_jobs)
+        timing = {}
+        c = _imputed_fit_predict(stage1, idp, train, [iso], cutting_points, l2_pen, l1_pen, n_jobs,
+                                 timing=timing)
         _save(c[iso], path)
         curves[iso] = c[iso]
-        log(f"LOOCV {n}/{len(isos)} {iso} done")
+        timing_path = os.path.join(out_dir, "..", "loocv_timing.csv")
+        pd.DataFrame([{"fold": n, "iso_code": iso, "n_jobs": n_jobs, **timing}]).to_csv(
+            timing_path, mode="a", index=False, header=not os.path.exists(timing_path))
+        log(f"LOOCV {n}/{len(isos)} {iso} done in {timing['time_total_s']:.1f} s "
+            f"(MissForest {timing['time_missforest_s']:.1f} s, "
+            f"Cox {timing['time_cox_fit_predict_s']:.1f} s)")
     return curves
