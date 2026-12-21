@@ -52,7 +52,10 @@ def survival_on_grid(curve: DataFrame, days: np.ndarray) -> np.ndarray:
 
 
 def risk_path(curve: DataFrame, last_day: int, k: int) -> np.ndarray:
-    """R(t, k) for t = 0 .. last_day."""
+    """R(t, k) for t = 0 .. last_day. ``curve`` may also be an object with a ``risk(last, k)``
+    method (e.g. ``src.landmark_risk.LandmarkRisk``, scores without look-ahead)."""
+    if hasattr(curve, "risk"):
+        return curve.risk(last_day, k)
     t = np.arange(0, last_day + 1)
     return 1.0 - survival_on_grid(curve, t) / survival_on_grid(curve, t - k)
 
@@ -83,6 +86,9 @@ def score_matrix(idp: DataFrame, curves: Dict[str, DataFrame], k_values: Sequenc
             rows[r.iso_code] = np.full(len(k_values), -np.inf)
             continue
         c = curves[r.iso_code]
+        if hasattr(c, "risk_matrix"):
+            rows[r.iso_code] = c.risk_matrix(last, k_values)
+            continue
         t = np.arange(0, last + 1)
         s_t = survival_on_grid(c, t)
         rows[r.iso_code] = np.array([np.max(1.0 - s_t / survival_on_grid(c, t - k)) for k in k_values])
