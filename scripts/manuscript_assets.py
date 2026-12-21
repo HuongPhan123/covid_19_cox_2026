@@ -32,7 +32,7 @@ END = "2022-06-30"
 OUT_FIG = os.path.join(ROOT, "manuscript", "figures")
 OUT_TAB = os.path.join(ROOT, "manuscript", "tables")
 os.makedirs(OUT_FIG, exist_ok=True); os.makedirs(OUT_TAB, exist_ok=True)
-TS = os.path.join(ROOT, "results", "early_warning", "threshold_selection")
+TS = os.path.join(ROOT, "results", "early_warning", "threshold_selection_label_dec2022")
 
 
 def save(fig, name):

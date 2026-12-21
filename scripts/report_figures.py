@@ -15,7 +15,8 @@ BLUE, GREY, ORANGE, GREEN, INK, MUTED = "#257de0", "#8a8a8a", "#f47230", "#00b89
 plt.rcParams.update({"font.size": 10, "axes.spines.top": False, "axes.spines.right": False,
                      "axes.edgecolor": "#aaaaaa", "axes.titlelocation": "left", "axes.titlesize": 11,
                      "xtick.color": MUTED, "ytick.color": MUTED, "axes.labelcolor": INK})
-TS = os.path.join(ROOT, "results", "early_warning", "threshold_selection")
+# outcome label observed until 31/12/2022 (scripts/run_threshold_relabel.py)
+TS = os.path.join(ROOT, "results", "early_warning", "threshold_selection_label_dec2022")
 
 MANUSCRIPT_FIGS = os.path.join(ROOT, "manuscript", "figures")
 
@@ -102,14 +103,14 @@ for ax, (name, L) in zip(axes, [("exp1_warning10_L30", 30), ("exp2_warning10_L15
     ax.text(k + 2, 0.03, f"chosen k = {k}", color=MUTED, fontsize=9)
     ax.set_title(f"Minimal lead time L = {L} days"); ax.set_xlabel("Window k (days)"); ax.set_ylim(0, 1)
     ax.grid(color="#eeeeee")
-axes[0].set_ylabel("TPR on all 230 countries"); axes[1].legend(frameon=False, fontsize=8, loc="upper right", ncol=2)
-fig.suptitle("The TPR curves are flat in k; the final rule uses k = 50 days for both configurations",
+axes[0].set_ylabel("TPR, all 230 countries"); axes[1].legend(frameon=False, fontsize=8, loc="upper right", ncol=2)
+fig.suptitle("TPR against the window k; chosen k for each configuration",
              x=0.01, ha="left", fontsize=11)
 save(fig, "fig_tpr_vs_k.png")
 
 # ---- Nested-CV performance with bootstrap CIs
 cfg = [("exp1_warning10_L30", "Warning 10%, L = 30"), ("exp2_warning10_L15", "Warning 10%, L = 15"),
-       ("baseline_warning05_L30", "Warning 5%, L = 30 (reference)")]
+       ("reference_warning05_L30", "Warning 5%, L = 30 (reference)")]
 cols = [BLUE, "#7fb0ea", GREY]
 fig, axes = plt.subplots(1, 2, figsize=(10, 3.8), sharey=True)
 levels = ["Advisory", "Watch", "Warning"]
@@ -127,8 +128,8 @@ for ax, m in zip(axes, ["TPR", "FPR"]):
 for i, cap in enumerate([30, 15, 10]):
     axes[1].plot([cap, cap], [i - 0.35, i + 0.35], color=MUTED, ls=":", lw=1)
 axes[1].text(31, -0.38, "FPR cap", color=MUTED, fontsize=8)
-axes[0].legend(frameon=False, fontsize=8, loc="lower right")
-fig.suptitle("Nested 5-fold CV: a 10% cap lifts Warning TPR from 2.5% to 13.6% (L = 30) and 19.1% (L = 15)",
+axes[0].legend(frameon=False, fontsize=8, loc="upper center", bbox_to_anchor=(1.05, -0.18), ncol=3)
+fig.suptitle("Nested 5-fold CV on held-out countries (outcome observed until 31/12/2022)",
              x=0.01, ha="left", fontsize=11)
 save(fig, "fig_nested_cv_performance.png")
 print(sorted(os.listdir(OUT)))

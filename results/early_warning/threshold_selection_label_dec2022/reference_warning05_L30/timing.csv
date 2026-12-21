@@ -1,0 +1,11 @@
+experiment,step,n_train,n_test,time_select_s,time_apply_s,time_s
+reference_warning05_L30,outer fold 1,184.0,46.0,0.05140728699998931,0.004494423000011238,0.05590171000000055
+reference_warning05_L30,outer fold 2,184.0,46.0,0.05016641800000343,0.004922310000011976,0.05508872800001541
+reference_warning05_L30,outer fold 3,184.0,46.0,0.050596497000015006,0.004516604999992069,0.055113102000007075
+reference_warning05_L30,outer fold 4,184.0,46.0,0.0499579689999905,0.004649060000019745,0.05460702900001024
+reference_warning05_L30,outer fold 5,184.0,46.0,0.05135085300000242,0.004499512999984745,0.05585036599998716
+reference_warning05_L30,"steps 2-3: scores M_i(k), all countries and k",,,,,0.8868458299999986
+reference_warning05_L30,"step 6: nested CV, all outer folds",,,,,0.29472793900001193
+reference_warning05_L30,step 6: bootstrap CIs (2000 resamples),,,,,0.13642634499998962
+reference_warning05_L30,"step 7: final rule, all countries",,,,,0.05003310600000077
+reference_warning05_L30,total (steps 2-7),,,,,1.368033220000001

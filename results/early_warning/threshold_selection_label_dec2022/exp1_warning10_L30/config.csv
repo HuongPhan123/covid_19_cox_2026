@@ -1,0 +1,2 @@
+experiment,min_lead,n_splits,random_state,tol,n_boot,alpha_Advisory,alpha_Watch,alpha_Warning,never_detectable_RED,never_detectable_iso,fold_k
+exp1_warning10_L30,30,5,42,0.01,2000,0.3,0.15,0.1,5,AND COK KIR NIU SMR,32 50 12 50 29

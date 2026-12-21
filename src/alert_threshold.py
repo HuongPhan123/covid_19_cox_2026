@@ -57,8 +57,20 @@ def risk_path(curve: DataFrame, last_day: int, k: int) -> np.ndarray:
     return 1.0 - survival_on_grid(curve, t) / survival_on_grid(curve, t - k)
 
 
-def last_admissible_day(duration: int, status: int, min_lead: int = MIN_LEAD) -> int:
-    return int(duration - min_lead) if status == 1 else int(duration)
+def last_admissible_day(duration: int, status: int, min_lead: int = MIN_LEAD,
+                        followup: Optional[float] = None) -> int:
+    """Last day t at which an alarm can be raised.
+
+    ``followup`` (optional) is the last day for which the survival curve is available, when the
+    outcome label was observed beyond it: a country censored at the end of the study period
+    that turned RED later has ``duration`` = its true RED day and ``followup`` = its censoring
+    day, so alarms are only taken from its curve (up to the censoring day) and must still come
+    at least L days before the true RED day.
+    """
+    last = int(duration - min_lead) if status == 1 else int(duration)
+    if followup is not None and not pd.isna(followup):
+        last = min(last, int(followup))
+    return last
 
 
 def score_matrix(idp: DataFrame, curves: Dict[str, DataFrame], k_values: Sequence[int] = K_RANGE,
@@ -66,7 +78,7 @@ def score_matrix(idp: DataFrame, curves: Dict[str, DataFrame], k_values: Sequenc
     """M_i(k): rows = countries (iso_code), columns = k. -inf when no admissible day."""
     rows = {}
     for r in idp.itertuples():
-        last = last_admissible_day(r.duration, r.status, min_lead)
+        last = last_admissible_day(r.duration, r.status, min_lead, getattr(r, "followup", None))
         if last < 0:
             rows[r.iso_code] = np.full(len(k_values), -np.inf)
             continue
@@ -122,7 +134,7 @@ def apply_rule(idp: DataFrame, curves: Dict[str, DataFrame], scores: DataFrame, 
     out = []
     for r in idp.itertuples():
         m = scores.loc[r.iso_code, k]
-        last = last_admissible_day(r.duration, r.status, min_lead)
+        last = last_admissible_day(r.duration, r.status, min_lead, getattr(r, "followup", None))
         path = risk_path(curves[r.iso_code], last, k) if last >= 0 else np.array([])
         for name, thr in rule["thresholds"].items():
             alarm = bool(m > thr)
@@ -251,7 +263,8 @@ def run_experiment(idp: DataFrame, curves: Dict[str, DataFrame], levels=LEVELS,
                               "threshold": final["thresholds"][n],
                               "TPR_selection": final["train"][n]["TPR"],
                               "FPR_selection": final["train"][n]["FPR"]} for n, a in levels])
-    never = idp[(idp["status"] == 1) & (idp["duration"] <= min_lead)]["iso_code"].tolist()
+    never = [r.iso_code for r in idp.itertuples() if r.status == 1 and last_admissible_day(
+        r.duration, r.status, min_lead, getattr(r, "followup", None)) < 0]
     config = pd.DataFrame([{"experiment": name, "min_lead": min_lead, "n_splits": n_splits,
                             "random_state": random_state, "tol": tol, "n_boot": n_boot,
                             **{f"alpha_{n}": a for n, a in levels},
