@@ -1,0 +1,48 @@
+% Figure 1: data aggregation and definition of the time-to-event data (TikZ)
+\begin{tikzpicture}[
+  font=\footnotesize, node distance=4mm and 4mm, >=Stealth,
+  psrc/.style={draw=black!60, fill=black!4, rounded corners=2pt, align=left, inner sep=4pt, text width=4.6cm, minimum height=3.1cm},
+  pstep/.style={draw=black!70, rounded corners=2pt, align=left, inner sep=4pt, text width=14.6cm},
+  pkey/.style={draw=red!60!black, fill=red!4, rounded corners=2pt, align=left, inner sep=4pt, text width=14.6cm},
+  pout/.style={draw=black!80, very thick, fill=blue!5, rounded corners=2pt, align=left, inner sep=4pt, text width=14.6cm},
+  pside/.style={draw=black!60, dashed, rounded corners=2pt, align=left, inner sep=4pt, text width=14.6cm},
+  plab/.style={font=\scriptsize\bfseries, text=black!65, anchor=south west, inner sep=1pt},
+  parr/.style={->, thick, black!70}]
+% ---- sources
+\node[psrc] (owid) {\textbf{Our World in Data (OWID)}, daily\\[1pt]
+  Epidemic: new cases smoothed per million (NCSPM)\\
+  Time-dependent: stringency index, total tests, people fully vaccinated\\
+  Time-independent: continent, population, median age};
+\node[psrc, anchor=north west] (wb) at ([xshift=2.5mm]owid.north east) {\textbf{World Bank}\\[1pt]
+  Economic classification (income group, based on GNI per capita):\\ low, lower-middle, upper-middle, high income};
+\node[psrc, anchor=north west] (eiu) at ([xshift=2.5mm]wb.north east) {\textbf{Economist Intelligence (EIU)}\\[1pt]
+  Democracy index group:\\ full democracy, flawed democracy, hybrid regime, authoritarian};
+\node[plab] at ([yshift=1mm]owid.north west) {(A) DATA AGGREGATION};
+% ---- merge
+\node[pstep, anchor=north] (merge) at ([yshift=-7mm]owid.south -| wb.south) {\textbf{Merge and harmonise by country (ISO code) and date.} 255 countries and territories, 370,691 daily rows, January 2020 -- June 2024; subnational units recorded separately in some sources (e.g.\ England, Scotland, Hong Kong) are mapped to the reporting country, and locations without any reported case are removed $\Rightarrow$ 232 countries and territories.};
+\foreach \s in {owid,wb,eiu} \draw[parr] (\s.south) -- (\s.south |- merge.north);
+% ---- imputation
+\node[pstep, below=of merge] (imp) {\textbf{Two-stage imputation of missing values.} Stage 1: manual filling and verification from public sources (democracy group, income classification, median age, population density, stringency index, dates of first case). Stage 2: MissForest for the remaining gaps (fitted once on all countries for the regression; refitted inside every leave-one-out fold for the early warning system).};
+\draw[parr] (merge) -- (imp);
+% ---- time-to-event
+\node[pkey, below=9mm of imp] (tte) {\textbf{Time-to-event definition (Harvard Global Health Institute risk levels).}\\[1pt]
+  Time origin: first day with a reported case, NCSPM $> 0$.\\ Event (RED): first day with NCSPM $> 250$ cases per million.\\
+  Censoring: end of the study period, 30 June 2022, for countries not yet RED.\\
+  Duration $D_i$ = number of days from the first reported case to the RED day or to the censoring date; status $\delta_i \in \{0, 1\}$.};
+\node[plab] at ([yshift=1mm]tte.north west) {(B) TIME-TO-EVENT DATA};
+\draw[parr] (imp) -- (tte);
+% ---- study period
+\node[pstep, below=of tte] (period) {\textbf{Study period January 2020 -- 30 June 2022.} 162 of the 170 RED transitions occurred before 30/06/2022 and none after 12/2022; total tests are no longer reported after 07/2022. Pitcairn and Saint Helena (first case after 30/06/2022) are excluded.};
+\draw[parr] (tte) -- (period);
+% ---- output
+\node[pout, below=of period] (data) {\textbf{Survival dataset: 230 countries and territories, 162 RED events, 68 censored, follow-up up to 908 days.}\\[1pt]
+  Time-independent covariates: continent, population, median age, democracy group, income classification, date of the first case.\\
+  Time-dependent covariates: stringency index, total tests per thousand, people fully vaccinated per hundred.};
+\draw[parr] (period) -- (data);
+% ---- counting process
+\node[pstep, below=of data] (cp) {\textbf{Counting-process format for the piece-wise Cox model.} The follow-up of each country is split at the cutting points (here day 561: 2 stages); in each stage the time-dependent covariates are aggregated (mean stringency index; maximum, i.e.\ latest cumulative value, of total tests and of people vaccinated) and the stage-specific coefficients are estimated (section~\ref{sec:cox}).};
+\draw[parr] (data) -- (cp);
+% ---- evaluation labels
+\node[pside, below=of cp] (evlab) {\textbf{Outcome labels for the early warning evaluation only:} the outcome is read until 31 December 2022, so 6 countries censored on 30/06/2022 that reached RED in 07--12/2022 count as RED (alarms taken from their curves up to 30/06/2022), giving 168 RED and 62 non-RED countries (section~\ref{sec:ews}).};
+\draw[parr, dashed] (cp) -- (evlab);
+\end{tikzpicture}
