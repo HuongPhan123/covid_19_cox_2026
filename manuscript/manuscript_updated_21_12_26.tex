@@ -16,6 +16,8 @@
 \usepackage{float}
 \usepackage{adjustbox}
 \usepackage{tikz}
+\usepackage{pifont}
+\usetikzlibrary{shapes.geometric}
 \usetikzlibrary{positioning,arrows.meta}
 \usepackage{caption}
 \usepackage{subcaption}
@@ -88,10 +90,10 @@ The dataset was mainly aggregated from three trustful public sources: Our World 
 The COVID-19 dataset was then arranged into a survival data format, which consists of three components: event, duration, and features. Our study was based on the research of Harvard's Global Health Institute and Edmond J. Safra Center for Ethics which informed a new COVID Risk Level map. This research displays the COVID risks in four levels of green, yellow, orange, and red based on daily new infection rates \citep{harvard2020}. In our study, we are interested in countries in
 the green zone which had the daily new cases per million people less than 10 and countries in the red zone which had the daily new cases per million people exceeded 250. Therefore, the variable \textbf{new cases smoothed per million} (NCSPM) is the key to construct our survival dataset. For each country or territory, we defined the \textit{Duration} which is the number of days once a country reported its first infected case ($NCSPM > 0$) until it was classified as a red region ($NCSPM > 250$), or until the end of the study period if the country hasn't yet been in RED. The \textit{Event} was defined as the country transiting into the red region. Since 11 countries were recorded as having no reported first cases of infection, so we retained only 232 countries with 6 time-independent features and 4 time-dependent features in our study. The details of variables of the dataset are given in table~\ref{tab:indep} and table~\ref{tab:dep} of the supplementary.
 
-\begin{figure}[p]
+\begin{figure}[t]
 \centering
-\begin{adjustbox}{max width=\textwidth, max totalheight=0.8\textheight}\input{figures/fig1_pipeline.tex}\end{adjustbox}
-\caption{\new{Data aggregation and definition of the time-to-event data. (A) Three public sources are merged by country and date, and missing values are imputed in two stages. (B) Each country is followed from its first reported case until it reaches the RED level (event) or until 30 June 2022 (censoring); the resulting survival data are split into stages for the piece-wise Cox model.}}
+\begin{adjustbox}{max width=\textwidth, max totalheight=0.75\textheight}\input{figures/fig1_pipeline.tex}\end{adjustbox}
+\caption{\new{Data aggregation and definition of the time-to-event data. (A) Three public sources are merged by country and date and missing values are imputed in two stages (manual filling from public sources, then MissForest). (B) Each country is followed from its first reported case until its new cases per million exceed the RED level of 250 (event, $\delta = 1$) or until the end of the study period on 30 June 2022 (censored, $\delta = 0$). The follow-up is split at the cutting point (day 561) into the two stages of the piece-wise Cox model.}}
 \label{fig:sources}
 \end{figure}
 
