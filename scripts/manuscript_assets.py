@@ -103,8 +103,9 @@ rule = pd.read_csv(os.path.join(TS, "exp1_warning10_L30", "final_rule.csv"))
 K = int(rule["k"].iloc[0]); thr = dict(zip(rule["level"], rule["threshold"]))
 COL = {"Advisory": "blue", "Watch": "gold", "Warning": "green"}
 examples = []
-fig, axes = plt.subplots(2, 2, figsize=(12, 7), sharex="col", gridspec_kw={"height_ratios": [2, 1]})
-for j, (iso, name) in enumerate([("ATG", "Antigua and Barbuda"), ("DEU", "Germany")]):
+fig, axes = plt.subplots(2, 1, figsize=(7.5, 7), sharex="col", gridspec_kw={"height_ratios": [2, 1]})
+axes = axes.reshape(2, 1)
+for j, (iso, name) in enumerate([("DEU", "Germany")]):
     c, dur = curves[iso], int(idp_ew.loc[iso, "duration"])
     t = np.arange(0, dur + 1); s = A.survival_on_grid(c, t); r = A.risk_path(c, dur, K)
     last = A.last_admissible_day(dur, 1, 30)

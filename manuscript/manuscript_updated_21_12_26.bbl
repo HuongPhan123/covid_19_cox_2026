@@ -1,4 +1,4 @@
-\begin{thebibliography}{36}
+\begin{thebibliography}{44}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -13,6 +13,12 @@ J.~M. Aburto, J.~Sch{\"o}ley, I.~Kashnitsky, L.~Zhang, C.~Rahal, T.~I. Missov,
   losses: a population-level study of 29 countries.
 \newblock \emph{International journal of epidemiology}, 51\penalty0
   (1):\penalty0 63--74, 2022.
+
+\bibitem[Angelopoulos and Bates(2023)]{angelopoulos2023}
+Anastasios~N. Angelopoulos and Stephen Bates.
+\newblock Conformal prediction: A gentle introduction.
+\newblock \emph{Foundations and Trends in Machine Learning}, 16\penalty0
+  (4):\penalty0 494--591, 2023.
 
 \bibitem[Anteneh and Asfaw(2025)]{anteneh2025}
 A.~B. Anteneh and Z.~G. Asfaw.
@@ -49,6 +55,20 @@ B.~Bieszk-Stolorz and I.~Markowicz.
 \newblock The impact of the covid-19 pandemic on the situation of the
   unemployed in poland. a study using survival analysis methods.
 \newblock \emph{Sustainability}, 14\penalty0 (19):\penalty0 12677, 2022.
+
+\bibitem[Buckeridge(2007)]{buckeridge2007}
+David~L. Buckeridge.
+\newblock Outbreak detection through automated surveillance: a review of the
+  determinants of detection.
+\newblock \emph{Journal of Biomedical Informatics}, 40\penalty0 (4):\penalty0
+  370--379, 2007.
+
+\bibitem[Cawley and Talbot(2010)]{cawley2010}
+Gavin~C. Cawley and Nicola L.~C. Talbot.
+\newblock On over-fitting in model selection and subsequent selection bias in
+  performance evaluation.
+\newblock \emph{Journal of Machine Learning Research}, 11:\penalty0 2079--2107,
+  2010.
 
 \bibitem[Chaudhry et~al.(2020)Chaudhry, Dranitsaris, Mubashir, Bartoszko, and
   Riazi]{chaudhry2020}
@@ -102,6 +122,12 @@ F.~E. Harrell et~al.
   \url{https://globalepidemics.org/key-metrics-for-covid-suppression}.
 \newblock Accessed: 2025-06-11.
 
+\bibitem[Hastie et~al.(2009)Hastie, Tibshirani, and Friedman]{hastie2009}
+Trevor Hastie, Robert Tibshirani, and Jerome Friedman.
+\newblock \emph{The Elements of Statistical Learning: Data Mining, Inference,
+  and Prediction}.
+\newblock Springer, New York, 2 edition, 2009.
+
 \bibitem[Henry et~al.(2015)Henry, Hager, Pronovost, and Saria]{henry2015}
 K.~E. Henry, D.~N. Hager, P.~J. Pronovost, and S.~Saria.
 \newblock A targeted real-time early warning score ({TREWScore}) for septic
@@ -116,6 +142,12 @@ A.~W. Kaso, G.~Agero, Z.~Hurissa, T.~Kaso, H.~A. Ewune, H.~E. Hareru, and
 \newblock Survival analysis of covid-19 patients in ethiopia: a hospital-based
   study.
 \newblock \emph{PLoS One}, 17\penalty0 (5):\penalty0 e0268280, 2022.
+
+\bibitem[Kleinman and Abrams(2006)]{kleinman2006}
+Ken~P. Kleinman and Allyson~M. Abrams.
+\newblock Assessing surveillance using sensitivity, specificity and timeliness.
+\newblock \emph{Statistical Methods in Medical Research}, 15\penalty0
+  (5):\penalty0 445--464, 2006.
 
 \bibitem[Koutsellis and Nikas(2020)]{koutsellis2020}
 T.~Koutsellis and A.~Nikas.
@@ -175,6 +207,13 @@ L.~Mitrev, A.~Banerjee, and N.~Van~Helmond.
   application of the limited failure population concept.
 \newblock \emph{Cureus}, 13\penalty0 (10), 2021.
 
+\bibitem[Rigollet and Tong(2011)]{rigollet2011}
+Philippe Rigollet and Xin Tong.
+\newblock {Neyman-Pearson} classification, convexity and stochastic
+  constraints.
+\newblock \emph{Journal of Machine Learning Research}, 12:\penalty0 2831--2855,
+  2011.
+
 \bibitem[Roser(2021)]{roser2021}
 M.~Roser.
 \newblock What is the covid-19 stringency index?
@@ -189,6 +228,15 @@ G.~Salinas-Escudero, M.~F. Carrillo-Vega, V.~Granados-Garc{\'\i}a,
   S.~Mart{\'\i}nez-Valverde, F.~Toledano-Toledano, and J.~Gardu{\~n}o-Espinosa.
 \newblock A survival analysis of covid-19 in the mexican population.
 \newblock \emph{BMC public health}, 20:\penalty0 1--8, 2020.
+
+\bibitem[Smith et~al.(2013)Smith, Prytherch, Meredith, Schmidt, and
+  Featherstone]{smith2013}
+Gary~B. Smith, David~R. Prytherch, Paul Meredith, Paul~E. Schmidt, and Peter~I.
+  Featherstone.
+\newblock The ability of the {National Early Warning Score (NEWS)} to
+  discriminate patients at risk of early cardiac arrest, unanticipated
+  intensive care unit admission, and death.
+\newblock \emph{Resuscitation}, 84\penalty0 (4):\penalty0 465--470, 2013.
 
 \bibitem[Statsenko et~al.(2021)Statsenko, Al~Zahmi, Habuza, Gorkom, and
   Zaki]{statsenko2021}
@@ -228,6 +276,12 @@ X.~Tong, Y.~Feng, and J.~J. Li.
 \newblock Neyman-{P}earson classification algorithms and {NP} receiver
   operating characteristics.
 \newblock \emph{Science Advances}, 4\penalty0 (2):\penalty0 eaao1659, 2018.
+
+\bibitem[van Houwelingen(2007)]{vanhouwelingen2007}
+Hans~C. van Houwelingen.
+\newblock Dynamic prediction by landmarking in event history analysis.
+\newblock \emph{Scandinavian Journal of Statistics}, 34\penalty0 (1):\penalty0
+  70--85, 2007.
 
 \bibitem[Varma and Simon(2006)]{varma2006}
 S.~Varma and R.~Simon.

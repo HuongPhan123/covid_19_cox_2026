@@ -83,7 +83,7 @@ The main contributions of this study are as follows.
 \end{itemize}
 \end{newtextblock}
 
-The rest of the paper is organized as follows. Section 2 introduces the process of constructing a Covid-19 survival dataset\new{ and its geographical overview}. The time-varying Cox model and auto-tuning algorithm are introduced by section \new{3}. Section \new{4} discusses the significant factors identified by the fitted model and presents the proposed early warning system\new{, together with the automatic selection of its warning points}. Finally, section \new{5} provides some conclusions and discussions.
+The rest of the paper is organized as follows. Section 2 introduces the process of constructing a Covid-19 survival dataset\new{ and its geographical overview}. The time-varying Cox model and auto-tuning algorithm are introduced by section \new{3, together with the automatic selection of the early warning points}. Section \new{4} discusses the significant factors identified by the fitted model and presents the proposed early warning system\new{}. Finally, section \new{5} provides some conclusions and discussions.
 
 \section{\new{Covid-19 dataset}}\label{sec:data}
 The dataset was mainly aggregated from three trustful public sources: Our World in Data (OWID) \citep{who2025}, World Bank (WB)\citep{worldbank2021} and Economist Inteligence (EUI) \citep{eiu2024}. First, we used daily data from OWID to extract the demographic and epidemic profiles of 255 countries and territories. The dataset was then enriched by adding the economic classification from the world bank data and country's democracy information retrieved from EUI. The dataset comprises 370691 rows for 255 countries, with 10 features recorded from the start of the COVID-19 pandemic, covering data collected from January 2020 to June 2024. \new{Figure~\ref{fig:sources} summarizes the data aggregation and the definition of the time-to-event data.}
@@ -121,7 +121,8 @@ Combining four large datasets from different sources into one survival dataset p
 Figure~\ref{fig:map} shows the geographical map of event and censored regions. We observed that until \new{June 2022} the Covid-19 pandemic affected almost countries/territories over the world, especially in Europe and in Americas. The outbreaks in Western Europe and the Middle Americas were particularly severe, with dense tiny crosses showing rapid development of the pandemic. In contrast, the Africa is less affected by the pandemic, almost territories in Africa have not undergone the red threshold. Table~\ref{tab:summary} of the supplementary shows a summary of data features. The categorical variables are recorded as frequencies and continuous variables are summarized by \new{mean values followed by their 95\% confidence intervals} in the parentheses. The variable Period from 1 to 4 are corresponding to the quartile intervals of the study time, which is \new{up to 908 days after the first reported case (January 2020 to June 2022)}.
 
 \FloatBarrier
-\section{Piece-wise Cox model}\label{sec:cox}
+\section{\new{Methodology}}\label{sec:method}
+\subsection{Piece-wise Cox model}\label{sec:cox}
 The Cox proportional hazard model extended to allow the time dependent covariates was early introduced by \citet{therneau1997}. The hazard function is expressed as below.
 \begin{equation}
 h(t|X, Z(t)) = \lambda_0(t) \times \exp\left(\beta X + \alpha Z(t)\right)
@@ -176,6 +177,75 @@ Given the cutting points $t_s$, the coefficients $\beta$, $\alpha_{t_s}$ and the
 \State \Return best\_hyperparams
 \end{algorithmic}
 \end{algorithm}
+
+\subsection{\new{Automatic selection of early warning points}}\label{sec:ewsmethod}
+\new{The early warning system is built on the survival curves predicted by the piece-wise Cox model for countries not used to fit it (leave-one-out cross-validation, section~\ref{sec:ews}).} The absolute survival probability at a single time point is not sufficient for issuing early warnings. At the observed RED transition time, several event countries still retained survival probabilities above 0.5, whereas some censored countries reached comparable or even lower survival probabilities by the end of the observation period\new{ (Figure~\ref{fig:curves})}. In contrast, countries that eventually transitioned to the RED stage generally exhibited a more rapid decline in survival probability over time. To suggest an early warning system, we propose a dynamic risk score that quantifies the recent increase in predicted risk over the previous $k$ days, rather than relying solely on the current survival probability. Specifically, the risk score $R(t, k)$ at time $t$ is defined as the relative increase in predicted risk over the preceding $k$ days:
+\begin{equation}
+R(t,k) = 1 - \frac{S(t)}{S(t-k)},
+\label{eq:risk}
+\end{equation}
+where $S(t)$ denotes the predicted survival probability at time $t$. A warning is issued whenever $R(t, k)$ exceeds a predefined threshold $T$.
+
+\begin{newtextblock}
+\paragraph{Methods on which the procedure builds.}
+The procedure combines several established methods. The risk score compares the predicted survival at two time points, in the spirit of dynamic prediction from survival models \citep{vanhouwelingen2007}. The warnings are evaluated as outbreak detection systems are, by their sensitivity (true positive rate), false-alarm rate and timeliness (lead time) \citep{kleinman2006,buckeridge2007}. Each alert threshold is fixed by a prespecified false-alarm rate, as clinical early warning scores are operated at a chosen specificity \citep{smith2013,henry2015}. This is the Neyman--Pearson paradigm of classification, which bounds the type I error while maximizing detection \citep{rigollet2011,tong2018}, and the threshold is the order statistic of split conformal prediction, which gives a finite-sample guarantee on the false-alarm rate \citep{vovk2005,lei2018,angelopoulos2023}. The window is chosen with a tolerance rule that keeps the simplest of nearly equivalent choices, similar to the one-standard-error rule \citep{hastie2009}, and the whole selection is evaluated by nested cross-validation \citep{varma2006,cawley2010} with bootstrap confidence intervals \citep{efron1993}.
+
+\paragraph{Outcome labels for the early warning system.}
+The survival curves use covariates up to the end of the study period (30 June 2022), at which date 68 countries were censored. Six of them reached RED in the following months: Micronesia, Tuvalu, the Marshall Islands, Guatemala, China and Tokelau, between July and December 2022; no country reached RED after December 2022. Their predicted risk scores are among the highest of the censored countries (up to 0.996). Counting a warning for these countries as a false alarm would penalize warnings that were in fact correct, and would raise the alert thresholds accordingly. For the selection and the evaluation of the early warning points, the outcome label is therefore read from the data extended to 31 December 2022, while the survival curves are left unchanged. These six countries are treated as RED countries ($\delta_i = 1$) with their observed RED day $D_i$, but a warning can only be raised from their survival curve, that is, up to their censoring day $C_i$ (30 June 2022), and must still be issued at least $L$ days before $D_i$. For all other countries, $C_i = D_i$. With these labels, the evaluation comprises $n_1 = 168$ RED and $n_0 = 62$ non-RED countries. Only the outcome after the end of the study period is used in this way, never the covariates: a warning issued on day $t$ is judged by what happened after $t$, as it would be in prospective use. The regression results of section~\ref{sec:reg} and the survival curves are not affected by this labelling.
+
+\paragraph{Automatic selection of the early warning points.}
+The monitoring window $k$ and the thresholds of the three alert levels are selected automatically from the LOOCV survival curves. Let $i = 1, \dots, n$ index the countries, $\delta_i$ be the outcome label of country $i$ and $D_i$ its outcome time (its RED day if $\delta_i = 1$, its last day of follow-up if $\delta_i = 0$), $C_i \le D_i$ the last day of its survival curve (see the outcome labels above), and $S_i(t)$ its predicted survival curve, read as a step function with $S_i(u) = 1$ for $u \le 0$, so that $R_i(t,k)$ in \eqref{eq:risk} uses only the curve up to day $t$. Let $N_1$ and $N_0$ denote the $n_1$ RED and the $n_0$ non-RED countries, and $L$ a minimum lead time: a warning is useful only if it is issued at least $L$ days before the transition. The admissible days of country $i$ are
+\begin{equation}
+\mathcal{A}_i = \{\, t : 0 \le t \le \min(C_i,\; D_i - L\,\delta_i) \,\},
+\end{equation}
+and each country is summarized by its highest risk score over these days,
+\begin{equation}
+M_i(k) = \max_{t \in \mathcal{A}_i} R_i(t,k), \qquad M_i(k) = -\infty \text{ if } \mathcal{A}_i = \emptyset .
+\end{equation}
+For a non-RED country, any warning during its follow-up is a false alarm; for a RED country, only warnings issued at least $L$ days before the transition are counted as detections. Each alert level $\ell \in \{\text{Advisory}, \text{Watch}, \text{Warning}\}$ is defined by a maximal false-alarm rate $\alpha_\ell$. Its threshold is an order statistic of the non-RED scores,
+\begin{equation}
+T_\ell(k) = M_{(r_\ell)}(k), \qquad r_\ell = \left\lceil (1-\alpha_\ell)(n_0+1) \right\rceil,
+\end{equation}
+where $M_{(1)}(k) \le \dots \le M_{(n_0)}(k)$ are the sorted scores of the non-RED countries ($T_\ell(k) = +\infty$ if $r_\ell > n_0$). The scores $M_i(k)$ do not depend on $\alpha_\ell$: the rate only selects the rank of the threshold, and for a new non-RED country exchangeable with the $n_0$ countries used to set it, this choice guarantees that the probability of a false alarm does not exceed $\alpha_\ell$ \citep{vovk2005,lei2018,tong2018}. The true positive rate of level $\ell$ is $\mathrm{TPR}_\ell(k) = n_1^{-1}\,\#\{ i \in N_1 : M_i(k) > T_\ell(k)\}$, and the window is chosen to maximize the mean true positive rate of the three levels, $\overline{\mathrm{TPR}}(k)$:
+\begin{equation}
+k^* = \min\left\{ k \in \mathcal{K} : \overline{\mathrm{TPR}}(k) \ge \max_{k' \in \mathcal{K}} \overline{\mathrm{TPR}}(k') - \varepsilon \right\},
+\end{equation}
+with $\mathcal{K} = \{7, \dots, 150\}$ days and a tolerance $\varepsilon = 0.01$, so that among windows with practically equal performance the shortest one is retained. The early warning point of country $i$ at level $\ell$ is then the first admissible day on which the risk score exceeds the threshold,
+\begin{equation}
+\tau_{i,\ell} = \min\{\, t \in \mathcal{A}_i : R_i(t,k^*) > T_\ell(k^*) \,\},
+\end{equation}
+and its lead time is $D_i - \tau_{i,\ell} \ge L$. The average lead time (ALT) of a level is the mean lead time over the detected RED countries.
+
+Because the thresholds and the window are selected on the same curves, their performance on these curves is optimistic. The selection rule was therefore evaluated by stratified nested 5-fold cross-validation \citep{varma2006}: in each outer fold, $k^*$ and the three thresholds were selected on the training countries only and then applied once to the held-out countries; the results of the five held-out folds were pooled, and 95\% confidence intervals were obtained from 2000 bootstrap resamples of countries \citep{efron1993}. The final rule reported for practical use is obtained by applying the same selection to all 230 countries. The whole procedure is summarized in Algorithm~\ref{alg:ews}. We used false-alarm rates of 30\% (Advisory), 15\% (Watch) and 10\% (Warning), and report two minimum lead times, $L = 30$ and $L = 15$ days.
+
+\begin{algorithm}[H]
+\caption{Automatic selection of the early warning points}
+\label{alg:ews}
+\begin{algorithmic}[1]
+\State \textbf{Input:} LOOCV survival curves $S_i$ up to day $C_i$, outcome time $D_i$ and label $\delta_i$ (observed until 31/12/2022), $i = 1,\dots,n$; rates $\alpha_\ell$; lead time $L$; windows $\mathcal{K}$; tolerance $\varepsilon$
+\Function{Scores}{$\mathcal{K}, L$}
+\For{each country $i$ and each $k \in \mathcal{K}$}
+\State $M_i(k) \gets \max_{t \in \mathcal{A}_i} \left(1 - S_i(t)/S_i(t-k)\right)$ \Comment{$-\infty$ if $\mathcal{A}_i$ is empty}
+\EndFor
+\EndFunction
+\Function{SelectRule}{$M$, countries}
+\For{each $k \in \mathcal{K}$ and each level $\ell$}
+\State $T_\ell(k) \gets$ the $\lceil (1-\alpha_\ell)(n_0+1) \rceil$-th smallest $M_i(k)$ of the non-RED countries
+\State $\mathrm{TPR}_\ell(k) \gets$ share of RED countries with $M_i(k) > T_\ell(k)$
+\EndFor
+\State $k^* \gets$ smallest $k$ with $\overline{\mathrm{TPR}}(k) \ge \max_{k'} \overline{\mathrm{TPR}}(k') - \varepsilon$
+\State \Return $k^*$, $\{T_\ell(k^*)\}_\ell$
+\EndFunction
+\State $M \gets$ \Call{Scores}{$\mathcal{K}, L$} \Comment{each $M_i(k)$ uses only the curve of country $i$}
+\For{each outer fold $f$ of a stratified 5-fold split}
+\State $(k_f, T_f) \gets$ \Call{SelectRule}{$M$, training countries of $f$}
+\State issue warnings $\tau_{i,\ell}$ for the held-out countries of $f$ with $(k_f, T_f)$
+\EndFor
+\State pool the held-out warnings: TPR, FPR and ALT per level; 95\% CI by bootstrap over countries
+\State $(k^*, T^*) \gets$ \Call{SelectRule}{$M$, all countries} \Comment{final rule}
+\end{algorithmic}
+\end{algorithm}
+\end{newtextblock}
 
 \section{Results}
 \subsection{\new{Regression: significant factors and stages of the pandemic}}\label{sec:reg}
@@ -235,69 +305,9 @@ To demonstrate the practical utility of the proposed method, we developed an ear
 \label{fig:curves}
 \end{figure}
 
-The proposed piece-wise Cox model demonstrates good predictive performance, as reflected by a C-index of 0.81 \new{(0.813)} and the clear separation between the predicted survival curves of event and censored countries. However, the absolute survival probability at a single time point is not sufficient for issuing early warnings. At the observed RED transition time, several event countries still retained survival probabilities above 0.5, whereas some censored countries reached comparable or even lower survival probabilities by the end of the observation period. In contrast, countries that eventually transitioned to the RED stage generally exhibited a more rapid decline in survival probability over time. To suggest an early warning system, we propose a dynamic risk score that quantifies the recent increase in predicted risk over the previous $k$ days, rather than relying solely on the current survival probability. Specifically, the risk score $R(t, k)$ at time $t$ is defined as the relative increase in predicted risk over the preceding $k$ days:
-\begin{equation}
-R(t,k) = 1 - \frac{S(t)}{S(t-k)},
-\label{eq:risk}
-\end{equation}
-where $S(t)$ denotes the predicted survival probability at time $t$. A warning is issued whenever $R(t, k)$ exceeds a predefined threshold $T$.
+The proposed piece-wise Cox model demonstrates good predictive performance, as reflected by a C-index of 0.81 \new{(0.813)} and the clear separation between the predicted survival curves of event and censored countries. \new{The early warning points were selected from these curves by the procedure of section~\ref{sec:ewsmethod}.}
 
 \begin{newtextblock}
-\paragraph{Outcome labels for the early warning system.}
-The survival curves use covariates up to the end of the study period (30 June 2022), at which date 68 countries were censored. Six of them reached RED in the following months: Micronesia, Tuvalu, the Marshall Islands, Guatemala, China and Tokelau, between July and December 2022; no country reached RED after December 2022. Their predicted risk scores are among the highest of the censored countries (up to 0.996). Counting a warning for these countries as a false alarm would penalize warnings that were in fact correct, and would raise the alert thresholds accordingly. For the selection and the evaluation of the early warning points, the outcome label is therefore read from the data extended to 31 December 2022, while the survival curves are left unchanged. These six countries are treated as RED countries ($\delta_i = 1$) with their observed RED day $D_i$, but a warning can only be raised from their survival curve, that is, up to their censoring day $C_i$ (30 June 2022), and must still be issued at least $L$ days before $D_i$. For all other countries, $C_i = D_i$. With these labels, the evaluation comprises $n_1 = 168$ RED and $n_0 = 62$ non-RED countries. Only the outcome after the end of the study period is used in this way, never the covariates: a warning issued on day $t$ is judged by what happened after $t$, as it would be in prospective use. The regression results of section~\ref{sec:reg} and the survival curves are not affected by this labelling.
-
-\paragraph{Automatic selection of the early warning points.}
-The monitoring window $k$ and the thresholds of the three alert levels are selected automatically from the LOOCV survival curves. Let $i = 1, \dots, n$ index the countries, $\delta_i$ be the outcome label of country $i$ and $D_i$ its outcome time (its RED day if $\delta_i = 1$, its last day of follow-up if $\delta_i = 0$), $C_i \le D_i$ the last day of its survival curve (defined below), and $S_i(t)$ its predicted survival curve, read as a step function with $S_i(u) = 1$ for $u \le 0$, so that $R_i(t,k)$ in \eqref{eq:risk} uses only the curve up to day $t$. Let $N_1$ and $N_0$ denote the $n_1$ RED and the $n_0$ non-RED countries, and $L$ a minimum lead time: a warning is useful only if it is issued at least $L$ days before the transition. The admissible days of country $i$ are
-\begin{equation}
-\mathcal{A}_i = \{\, t : 0 \le t \le \min(C_i,\; D_i - L\,\delta_i) \,\},
-\end{equation}
-and each country is summarized by its highest risk score over these days,
-\begin{equation}
-M_i(k) = \max_{t \in \mathcal{A}_i} R_i(t,k), \qquad M_i(k) = -\infty \text{ if } \mathcal{A}_i = \emptyset .
-\end{equation}
-For a non-RED country, any warning during its follow-up is a false alarm; for a RED country, only warnings issued at least $L$ days before the transition are counted as detections. Each alert level $\ell \in \{\text{Advisory}, \text{Watch}, \text{Warning}\}$ is defined by a maximal false-alarm rate $\alpha_\ell$. Its threshold is an order statistic of the non-RED scores,
-\begin{equation}
-T_\ell(k) = M_{(r_\ell)}(k), \qquad r_\ell = \left\lceil (1-\alpha_\ell)(n_0+1) \right\rceil,
-\end{equation}
-where $M_{(1)}(k) \le \dots \le M_{(n_0)}(k)$ are the sorted scores of the non-RED countries ($T_\ell(k) = +\infty$ if $r_\ell > n_0$). The scores $M_i(k)$ do not depend on $\alpha_\ell$: the rate only selects the rank of the threshold, and for a new non-RED country exchangeable with the $n_0$ countries used to set it, this choice guarantees that the probability of a false alarm does not exceed $\alpha_\ell$ \citep{vovk2005,lei2018,tong2018}. The true positive rate of level $\ell$ is $\mathrm{TPR}_\ell(k) = n_1^{-1}\,\#\{ i \in N_1 : M_i(k) > T_\ell(k)\}$, and the window is chosen to maximize the mean true positive rate of the three levels, $\overline{\mathrm{TPR}}(k)$:
-\begin{equation}
-k^* = \min\left\{ k \in \mathcal{K} : \overline{\mathrm{TPR}}(k) \ge \max_{k' \in \mathcal{K}} \overline{\mathrm{TPR}}(k') - \varepsilon \right\},
-\end{equation}
-with $\mathcal{K} = \{7, \dots, 150\}$ days and a tolerance $\varepsilon = 0.01$, so that among windows with practically equal performance the shortest one is retained. The early warning point of country $i$ at level $\ell$ is then the first admissible day on which the risk score exceeds the threshold,
-\begin{equation}
-\tau_{i,\ell} = \min\{\, t \in \mathcal{A}_i : R_i(t,k^*) > T_\ell(k^*) \,\},
-\end{equation}
-and its lead time is $D_i - \tau_{i,\ell} \ge L$. The average lead time (ALT) of a level is the mean lead time over the detected RED countries.
-
-Because the thresholds and the window are selected on the same curves, their performance on these curves is optimistic. The selection rule was therefore evaluated by stratified nested 5-fold cross-validation \citep{varma2006}: in each outer fold, $k^*$ and the three thresholds were selected on the training countries only and then applied once to the held-out countries; the results of the five held-out folds were pooled, and 95\% confidence intervals were obtained from 2000 bootstrap resamples of countries \citep{efron1993}. The final rule reported for practical use is obtained by applying the same selection to all 230 countries. The whole procedure is summarized in Algorithm~\ref{alg:ews}. We used false-alarm rates of 30\% (Advisory), 15\% (Watch) and 10\% (Warning), and report two minimum lead times, $L = 30$ and $L = 15$ days.
-
-\begin{algorithm}[H]
-\caption{Automatic selection of the early warning points}
-\label{alg:ews}
-\begin{algorithmic}[1]
-\State \textbf{Input:} LOOCV survival curves $S_i$ up to day $C_i$, outcome time $D_i$ and label $\delta_i$ (observed until 31/12/2022), $i = 1,\dots,n$; rates $\alpha_\ell$; lead time $L$; windows $\mathcal{K}$; tolerance $\varepsilon$
-\Function{Scores}{$\mathcal{K}, L$}
-\For{each country $i$ and each $k \in \mathcal{K}$}
-\State $M_i(k) \gets \max_{t \in \mathcal{A}_i} \left(1 - S_i(t)/S_i(t-k)\right)$ \Comment{$-\infty$ if $\mathcal{A}_i$ is empty}
-\EndFor
-\EndFunction
-\Function{SelectRule}{$M$, countries}
-\For{each $k \in \mathcal{K}$ and each level $\ell$}
-\State $T_\ell(k) \gets$ the $\lceil (1-\alpha_\ell)(n_0+1) \rceil$-th smallest $M_i(k)$ of the non-RED countries
-\State $\mathrm{TPR}_\ell(k) \gets$ share of RED countries with $M_i(k) > T_\ell(k)$
-\EndFor
-\State $k^* \gets$ smallest $k$ with $\overline{\mathrm{TPR}}(k) \ge \max_{k'} \overline{\mathrm{TPR}}(k') - \varepsilon$
-\State \Return $k^*$, $\{T_\ell(k^*)\}_\ell$
-\EndFunction
-\State $M \gets$ \Call{Scores}{$\mathcal{K}, L$} \Comment{each $M_i(k)$ uses only the curve of country $i$}
-\For{each outer fold $f$ of a stratified 5-fold split}
-\State $(k_f, T_f) \gets$ \Call{SelectRule}{$M$, training countries of $f$}
-\State issue warnings $\tau_{i,\ell}$ for the held-out countries of $f$ with $(k_f, T_f)$
-\EndFor
-\State pool the held-out warnings: TPR, FPR and ALT per level; 95\% CI by bootstrap over countries
-\State $(k^*, T^*) \gets$ \Call{SelectRule}{$M$, all countries} \Comment{final rule}
-\end{algorithmic}
-\end{algorithm}
 
 \paragraph{Performance of the early warning system.}
 Figure~\ref{fig:tprk}a shows the mean detection rate as a function of the window $k$ when the thresholds are set on all countries. The curves are flat: windows between about 30 and 150 days give similar detection rates, and the selection retains $k^* = 29$ days for both minimum lead times. The final rule therefore monitors the increase of the predicted risk over the previous 29 days, and the three early warning points are reached when this increase exceeds 0.069 (Advisory), 0.097 (Watch) and 0.128 (Warning). Table~\ref{tab:ews} reports the performance of these levels on held-out countries.
@@ -339,12 +349,12 @@ With a minimum lead time of 30 days, the Advisory level, which prioritizes early
 \label{fig:tprk}
 \end{figure}
 
-Figure~\ref{fig:examples} illustrates the operation of the proposed warning system using Antigua and Barbuda as an example. \new{With the final rule, the Advisory alert is issued on day 233 and the Watch and Warning alerts on day 240, corresponding to lead times of 112 and 105 days before the country's observed transition to the RED stage on day 345. For Germany, which reached RED on the same day after its first case, the three alerts are issued on days 149, 156 and 226, that is, 196, 189 and 119 days in advance.}
+Figure~\ref{fig:examples} illustrates the operation of the proposed warning system using \new{Germany} as an example. \new{With the final rule, the Advisory, Watch and Warning alerts are issued on days 149, 156 and 226 after the first reported case, that is, 196, 189 and 119 days before the country's observed transition to the RED stage on day 345.}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{fig9_examples.png}
-\caption{Example of early warning system for country Antigua and Barbuda\new{ (left) and Germany (right). Top: predicted survival curve with the Advisory (blue), Watch (yellow) and Warning (green) alert days and the RED transition (red cross). Bottom: risk score $R(t, 29)$ with the three thresholds (dashed lines); the dotted vertical line marks 30 days before the transition.}}
+\includegraphics[width=0.7\textwidth]{fig9_examples.png}
+\caption{Example of early warning system for country \new{Germany. Top: predicted survival curve with the Advisory (blue), Watch (yellow) and Warning (green) alert days and the RED transition (red cross). Bottom: risk score $R(t, 29)$ with the three thresholds (dashed lines); the dotted vertical line marks 30 days before the transition.}}
 \label{fig:examples}
 \end{figure}
 
