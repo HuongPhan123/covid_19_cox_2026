@@ -109,26 +109,25 @@ fig.suptitle("TPR against the window k; chosen k for each configuration",
 save(fig, "fig_tpr_vs_k.png")
 
 # ---- Nested-CV performance with bootstrap CIs
-cfg = [("exp1_warning10_L30", "Warning 10%, L = 30"), ("exp2_warning10_L15", "Warning 10%, L = 15"),
-       ("reference_warning05_L30", "Warning 5%, L = 30 (reference)")]
-cols = [BLUE, "#7fb0ea", GREY]
+cfg = [("exp1_warning10_L30", "L = 30 days"), ("exp2_warning10_L15", "L = 15 days")]
+cols = [BLUE, "#7fb0ea"]
 fig, axes = plt.subplots(1, 2, figsize=(10, 3.8), sharey=True)
 levels = ["Advisory", "Watch", "Warning"]
 for j, ((name, lab), col) in enumerate(zip(cfg, cols)):
     p = pd.read_csv(os.path.join(TS, name, "nested_cv_pooled.csv")).set_index("level")
     for ax, m in zip(axes, ["TPR", "FPR"]):
         for i, lvl in enumerate(levels):
-            yy = i + (j - 1) * 0.22
+            yy = i + (j - 0.5) * 0.24
             ax.errorbar(p.loc[lvl, m] * 100, yy, xerr=[[100 * (p.loc[lvl, m] - p.loc[lvl, f"{m}_low"])],
                         [100 * (p.loc[lvl, f"{m}_high"] - p.loc[lvl, m])]], fmt="o", color=col, ms=5,
                         capsize=2, lw=1.2, label=lab if i == 0 and m == "TPR" else None)
 for ax, m in zip(axes, ["TPR", "FPR"]):
     ax.set_yticks(range(3)); ax.set_yticklabels(levels, color=INK); ax.invert_yaxis()
-    ax.set_xlabel(f"{m} on held-out countries (%)"); ax.grid(axis="x", color="#eeeeee"); ax.set_xlim(0, 70)
+    ax.set_xlabel(f"{m} on held-out countries (%)"); ax.grid(axis="x", color="#eeeeee"); ax.set_xlim(0, 80)
 for i, cap in enumerate([30, 15, 10]):
     axes[1].plot([cap, cap], [i - 0.35, i + 0.35], color=MUTED, ls=":", lw=1)
 axes[1].text(31, -0.38, "FPR cap", color=MUTED, fontsize=8)
-axes[0].legend(frameon=False, fontsize=8, loc="upper center", bbox_to_anchor=(1.05, -0.18), ncol=3)
+axes[0].legend(frameon=False, fontsize=8, loc="upper center", bbox_to_anchor=(1.05, -0.18), ncol=2)
 fig.suptitle("Nested 5-fold CV on held-out countries (outcome observed until 31/12/2022)",
              x=0.01, ha="left", fontsize=11)
 save(fig, "fig_nested_cv_performance.png")
