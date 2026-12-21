@@ -1,0 +1,169 @@
+iso_code,country,continent,first_case,RED_day,RED_date,RED_after_study_end,Advisory_day,Advisory_lead_days,Watch_day,Watch_lead_days,Warning_day,Warning_lead_days
+CHN,China,Asia,2020-01-05,1080,2022-12-19,True,562,518,576,504,576,504
+KOR,South Korea,Asia,2020-01-19,744,2022-01-31,False,226,518,240,504,240,504
+JPN,Japan,Asia,2020-01-05,751,2022-01-24,False,254,497,373,378,471,280
+AUS,Australia,Oceania,2020-01-26,702,2021-12-27,False,240,462,254,448,352,350
+JAM,Jamaica,North America,2020-03-15,667,2022-01-10,False,233,434,240,427,247,420
+GTM,Guatemala,North America,2020-03-15,856,2022-07-18,True,471,385,471,385,478,378
+THA,Thailand,Asia,2020-01-04,584,2021-08-09,False,247,337,275,309,373,211
+TKL,Tokelau,Oceania,2020-01-05,1080,2022-12-19,True,758,322,,,,
+CUB,Cuba,North America,2020-03-15,478,2021-07-05,False,170,308,226,252,233,245
+MYS,Malaysia,Asia,2020-01-26,541,2021-07-19,False,240,301,254,287,359,182
+TTO,Trinidad and Tobago,North America,2020-03-15,436,2021-05-24,False,149,287,149,287,170,266
+PHL,Philippines,Asia,2020-01-05,744,2022-01-17,False,471,273,478,266,492,252
+SUR,Suriname,South America,2020-03-15,443,2021-05-31,False,170,273,226,217,233,210
+NZL,New Zealand,Oceania,2020-03-01,723,2022-02-21,False,471,252,478,245,492,231
+IMN,Isle of Man,Europe,2020-03-22,352,2021-03-08,False,107,245,149,203,149,203
+KAZ,Kazakhstan,Asia,2020-03-15,492,2021-07-19,False,247,245,352,140,373,119
+SPM,Saint Pierre and Miquelon,North America,2020-04-12,590,2021-11-22,False,352,238,471,119,471,119
+MCO,Monaco,Europe,2020-01-05,352,2020-12-21,False,128,224,149,203,149,203
+KNA,Saint Kitts and Nevis,North America,2020-03-29,450,2021-06-21,False,233,217,240,210,247,203
+KWT,Kuwait,Asia,2020-03-01,373,2021-03-08,False,170,203,226,147,233,140
+MNG,Mongolia,Asia,2020-01-05,471,2021-04-19,False,268,203,373,98,,
+PRY,Paraguay,South America,2020-03-15,373,2021-03-22,False,170,203,226,147,233,140
+DEU,Germany,Europe,2020-01-05,345,2020-12-14,False,149,196,156,189,226,119
+RUS,Russia,Europe,2020-01-05,667,2021-11-01,False,471,196,478,189,492,175
+CRI,Costa Rica,North America,2020-03-08,422,2021-05-03,False,233,189,240,182,240,182
+MHL,Marshall Islands,Oceania,2020-11-01,653,2022-08-15,True,471,182,478,175,485,168
+ITA,Italy,Europe,2020-01-05,303,2020-11-02,False,128,175,149,154,156,147
+BRB,Barbados,North America,2020-03-22,338,2021-02-22,False,170,168,226,112,233,105
+BMU,Bermuda,North America,2020-03-22,275,2020-12-21,False,107,168,128,147,149,126
+GRC,Greece,Europe,2020-03-01,261,2020-11-16,False,100,161,107,154,128,133
+LVA,Latvia,Europe,2020-03-08,268,2020-11-30,False,107,161,149,119,149,119
+MLT,Malta,Europe,2020-03-08,310,2021-01-11,False,149,161,149,161,170,140
+TUV,Tuvalu,Oceania,2022-05-22,170,2022-11-07,True,9,161,9,161,9,161
+URY,Uruguay,South America,2020-03-15,310,2021-01-18,False,149,161,149,161,226,84
+CYP,Cyprus,Europe,2020-03-15,261,2020-11-30,False,107,154,128,133,149,112
+LCA,Saint Lucia,North America,2020-03-15,324,2021-02-01,False,170,154,226,98,233,91
+AIA,Anguilla,North America,2020-03-29,394,2021-04-26,False,247,147,268,126,373,21
+IRQ,Iraq,Asia,2020-03-01,520,2021-08-02,False,373,147,471,49,471,49
+PRT,Portugal,Europe,2020-02-23,254,2020-11-02,False,107,147,107,147,128,126
+ASM,American Samoa,Oceania,2021-09-19,170,2022-03-07,False,30,140,100,70,107,63
+AUT,Austria,Europe,2020-03-01,247,2020-11-02,False,107,140,142,105,149,98
+CAN,Canada,North America,2020-01-26,702,2021-12-27,False,562,140,576,126,576,126
+ESP,Spain,Europe,2020-01-19,275,2020-10-19,False,135,140,149,126,170,105
+BRA,Brazil,South America,2020-01-05,380,2021-01-18,False,247,133,254,126,,
+COL,Colombia,South America,2020-01-05,359,2020-12-28,False,233,126,240,119,247,112
+IRL,Ireland,Europe,2020-03-08,233,2020-10-26,False,107,126,149,84,149,84
+PLW,Palau,Oceania,2021-08-22,149,2022-01-17,False,23,126,23,126,86,63
+SWE,Sweden,Europe,2020-02-09,275,2020-11-09,False,149,126,149,126,170,105
+GIB,Gibraltar,Europe,2020-03-08,226,2020-10-19,False,107,119,135,91,149,77
+LIE,Liechtenstein,Europe,2020-03-08,226,2020-10-19,False,107,119,142,84,149,77
+LTU,Lithuania,Europe,2020-03-22,226,2020-11-02,False,107,119,107,119,149,77
+ROU,Romania,Europe,2020-03-01,247,2020-11-02,False,128,119,149,98,149,98
+ATG,Antigua and Barbuda,North America,2020-03-15,345,2021-02-22,False,233,112,240,105,240,105
+BHS,Bahamas,North America,2020-03-22,219,2020-10-26,False,107,112,149,70,149,70
+HRV,Croatia,Europe,2020-03-01,240,2020-10-26,False,128,112,149,91,170,70
+DNK,Denmark,Europe,2020-03-01,282,2020-12-07,False,170,112,226,56,233,49
+HUN,Hungary,Europe,2020-03-08,240,2020-11-02,False,128,112,149,91,156,84
+TON,Tonga,Oceania,2021-10-31,128,2022-03-07,False,16,112,23,105,23,105
+ARE,United Arab Emirates,Asia,2020-02-02,352,2021-01-18,False,240,112,247,105,254,98
+BLR,Belarus,Europe,2020-03-01,709,2022-02-07,False,604,105,667,42,681,28
+FIN,Finland,Europe,2020-02-02,667,2021-11-29,False,562,105,576,91,576,91
+GGY,Guernsey,Europe,2020-03-08,331,2021-02-01,False,226,105,233,98,240,91
+LKA,Sri Lanka,Asia,2020-02-02,576,2021-08-30,False,471,105,478,98,492,84
+BTN,Bhutan,Asia,2020-01-05,765,2022-02-07,False,667,98,681,84,730,35
+FLK,Falkland Islands,South America,2020-04-05,373,2021-04-12,False,275,98,,,,
+NLD,Netherlands,Europe,2020-03-01,226,2020-10-12,False,128,98,149,77,156,70
+MKD,North Macedonia,Europe,2020-03-01,247,2020-11-02,False,149,98,170,77,226,21
+PRI,Puerto Rico,North America,2020-03-15,247,2020-11-16,False,149,98,149,98,170,77
+SRB,Serbia,Europe,2020-03-08,247,2020-11-09,False,149,98,149,98,170,77
+SVN,Slovenia,Europe,2020-03-08,226,2020-10-19,False,128,98,149,77,149,77
+UKR,Ukraine,Europe,2020-03-15,247,2020-11-16,False,149,98,149,98,170,77
+VGB,British Virgin Islands,North America,2020-03-29,464,2021-07-05,False,373,91,,,,
+BGR,Bulgaria,Europe,2020-03-08,240,2020-11-02,False,149,91,170,70,,
+ECU,Ecuador,South America,2020-03-08,681,2022-01-17,False,590,91,,,,
+OWID_KOS,Kosovo,Europe,2020-03-15,240,2020-11-09,False,149,91,156,84,,
+MTQ,Martinique,North America,2020-03-08,240,2020-11-02,False,149,91,170,70,,
+FSM,Micronesia (country),Oceania,2022-04-24,100,2022-08-01,True,9,91,9,91,9,91
+CUW,Curacao,North America,2020-03-15,254,2020-11-23,False,170,84,226,28,233,21
+GUY,Guyana,South America,2020-03-15,555,2021-09-20,False,471,84,478,77,492,63
+MSR,Montserrat,North America,2020-03-22,660,2022-01-10,False,576,84,576,84,584,76
+NOR,Norway,Europe,2020-02-23,562,2021-09-06,False,478,84,492,70,,
+SVK,Slovakia,Europe,2020-03-08,226,2020-10-19,False,142,84,149,77,170,56
+CHE,Switzerland,Europe,2020-03-01,233,2020-10-19,False,149,84,149,84,170,63
+VCT,Saint Vincent and the Grenadines,North America,2020-03-15,310,2021-01-18,False,233,77,240,70,247,63
+VNM,Vietnam,Asia,2020-01-26,758,2022-02-21,False,681,77,730,28,,
+CZE,Czechia,Europe,2020-03-08,219,2020-10-12,False,149,70,149,70,170,49
+MDA,Moldova,Europe,2020-03-08,219,2020-10-12,False,149,70,,,,
+NCL,New Caledonia,Oceania,2020-03-22,541,2021-09-13,False,471,70,478,63,492,49
+POL,Poland,Europe,2020-03-08,233,2020-10-26,False,170,63,,,,
+TUR,Turkey,Asia,2020-01-05,338,2020-12-07,False,275,63,,,,
+USA,United States,North America,2020-01-05,310,2020-11-09,False,247,63,,,,
+ARM,Armenia,Asia,2020-03-08,226,2020-10-19,False,170,56,,,,
+NRU,Nauru,Oceania,2022-04-03,79,2022-06-20,False,23,56,30,49,,
+FRA,France,Europe,2020-01-05,282,2020-10-12,False,233,49,240,42,240,42
+GRD,Grenada,North America,2020-03-29,527,2021-09-06,False,478,49,492,35,,
+LAO,Laos,Asia,2020-03-29,730,2022-03-28,False,681,49,,,,
+ALB,Albania,Europe,2020-03-15,268,2020-12-07,False,226,42,233,35,233,35
+GBR,United Kingdom,Europe,2020-01-05,289,2020-10-19,False,247,42,268,21,,
+SLV,El Salvador,North America,2020-03-22,702,2022-02-21,False,667,35,681,21,,
+GLP,Guadeloupe,North America,2020-03-15,184,2020-09-14,False,149,35,149,35,,
+SGP,Singapore,Asia,2020-01-26,611,2021-09-27,False,576,35,576,35,584,27
+GRL,Greenland,North America,2020-03-22,604,2021-11-15,False,576,28,584,20,,
+JEY,Jersey,Europe,2020-03-15,268,2020-12-07,False,240,28,247,21,,
+MNP,Northern Mariana Islands,Oceania,2020-04-05,604,2021-11-29,False,576,28,576,28,584,20
+BLZ,Belize,North America,2020-03-29,254,2020-12-07,False,233,21,,,,
+NPL,Nepal,Asia,2020-01-05,492,2021-05-10,False,471,21,,,,
+PER,Peru,South America,2020-03-08,170,2020-08-24,False,149,21,,,,
+AND,Andorra,Europe,2020-03-08,23,2020-03-30,False,,,,,,
+ARG,Argentina,South America,2020-01-02,271,2020-09-28,False,,,,,,
+ABW,Aruba,North America,2020-03-22,149,2020-08-17,False,,,,,,
+AZE,Azerbaijan,Asia,2020-03-01,275,2020-11-30,False,,,,,,
+BHR,Bahrain,Asia,2020-03-01,100,2020-06-08,False,,,,,,
+BEL,Belgium,Europe,2020-02-09,247,2020-10-12,False,,,,,,
+BOL,Bolivia,South America,2020-03-15,660,2022-01-03,False,,,,,,
+BES,Bonaire Sint Eustatius and Saba,North America,2020-04-05,177,2020-09-28,False,,,,,,
+BIH,Bosnia and Herzegovina,Europe,2020-03-08,233,2020-10-26,False,,,,,,
+BWA,Botswana,Africa,2020-04-05,331,2021-03-01,False,,,,,,
+BRN,Brunei,Asia,2020-03-15,527,2021-08-23,False,,,,,,
+CPV,Cape Verde,Africa,2020-01-05,471,2021-04-19,False,,,,,,
+CYM,Cayman Islands,North America,2020-03-15,590,2021-10-25,False,,,,,,
+CHL,Chile,South America,2020-03-01,107,2020-06-15,False,,,,,,
+COK,Cook Islands,Oceania,2022-02-20,16,2022-03-07,False,,,,,,
+DMA,Dominica,North America,2020-03-29,506,2021-08-16,False,,,,,,
+DOM,Dominican Republic,North America,2020-03-08,674,2022-01-10,False,,,,,,
+EST,Estonia,Europe,2020-03-01,30,2020-03-30,False,,,,,,
+SWZ,Eswatini,Africa,2020-03-15,506,2021-08-02,False,,,,,,
+FRO,Faeroe Islands,Europe,2020-03-08,576,2021-10-04,False,,,,,,
+FJI,Fiji,Oceania,2020-03-22,471,2021-07-05,False,,,,,,
+GUF,French Guiana,South America,2020-03-08,107,2020-06-22,False,,,,,,
+PYF,French Polynesia,Oceania,2020-03-15,212,2020-10-12,False,,,,,,
+GEO,Georgia,Asia,2020-03-01,240,2020-10-26,False,,,,,,
+GUM,Guam,Oceania,2020-03-22,156,2020-08-24,False,,,,,,
+ISL,Iceland,Europe,2020-02-09,541,2021-08-02,False,,,,,,
+IND,India,Asia,2020-01-05,485,2021-05-03,False,,,,,,
+IRN,Iran,Asia,2020-01-05,471,2021-04-19,False,,,,,,
+ISR,Israel,Asia,2020-02-16,212,2020-09-14,False,,,,,,
+JOR,Jordan,Asia,2020-03-08,240,2020-11-02,False,,,,,,
+KIR,Kiribati,Oceania,2022-01-23,9,2022-01-31,False,,,,,,
+LBN,Lebanon,Asia,2020-02-23,254,2020-11-02,False,,,,,,
+LBY,Libya,Africa,2020-03-29,478,2021-07-19,False,,,,,,
+LUX,Luxembourg,Europe,2020-03-01,240,2020-10-26,False,,,,,,
+MDV,Maldives,Asia,2020-03-08,170,2020-08-24,False,,,,,,
+MUS,Mauritius,Africa,2020-03-22,527,2021-08-30,False,,,,,,
+MYT,Mayotte,Africa,2020-03-15,317,2021-01-25,False,,,,,,
+MEX,Mexico,North America,2020-01-01,748,2022-01-17,False,,,,,,
+MNE,Montenegro,Europe,2020-05-03,135,2020-09-14,False,,,,,,
+NAM,Namibia,Africa,2020-03-15,457,2021-06-14,False,,,,,,
+NIU,Niue,Oceania,2022-03-13,16,2022-03-28,False,,,,,,
+OMN,Oman,Asia,2020-03-01,121,2020-06-29,False,,,,,,
+PSE,Palestine,Asia,2020-03-08,268,2020-11-30,False,,,,,,
+PAN,Panama,North America,2020-03-15,128,2020-07-20,False,,,,,,
+QAT,Qatar,Asia,2020-03-01,65,2020-05-04,False,,,,,,
+REU,Reunion,Africa,2020-03-15,506,2021-08-02,False,,,,,,
+BLM,Saint Barthelemy,North America,2020-03-08,205,2020-09-28,False,,,,,,
+MAF,Saint Martin (French part),North America,2020-03-08,163,2020-08-17,False,,,,,,
+WSM,Samoa,Oceania,2020-12-06,478,2022-03-28,False,,,,,,
+SMR,San Marino,Europe,2020-03-01,23,2020-03-23,False,,,,,,
+STP,Sao Tome and Principe,Africa,2020-04-12,639,2022-01-10,False,,,,,,
+SYC,Seychelles,Africa,2020-03-15,303,2021-01-11,False,,,,,,
+SXM,Sint Maarten (Dutch part),North America,2020-03-22,149,2020-08-17,False,,,,,,
+SLB,Solomon Islands,Oceania,2020-10-04,492,2022-02-07,False,,,,,,
+ZAF,South Africa,Africa,2020-01-09,369,2021-01-11,False,,,,,,
+TUN,Tunisia,Africa,2020-03-08,478,2021-06-28,False,,,,,,
+TCA,Turks and Caicos Islands,North America,2020-03-29,142,2020-08-17,False,,,,,,
+VIR,United States Virgin Islands,North America,2020-03-22,149,2020-08-17,False,,,,,,
+VUT,Vanuatu,Oceania,2020-11-15,492,2022-03-21,False,,,,,,
+VAT,Vatican,Europe,2020-01-05,86,2020-03-30,False,,,,,,
+WLF,Wallis and Futuna,Oceania,2020-10-25,142,2021-03-15,False,,,,,,
