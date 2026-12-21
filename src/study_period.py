@@ -194,36 +194,58 @@ def _mark_ends(ax, end_dates: List[str], chosen: Optional[str], ymax_frac: float
 
 
 def plot_calendar_diagnostics(owid_df: DataFrame, end_dates: List[str], chosen: str,
-                              save_path: Optional[str] = None):
+                              save_path: Optional[str] = None, cumulative: bool = False):
     """
     Three stacked panels sharing the calendar-time axis:
     (a) countries reaching RED each month, (b) countries still at risk,
     (c) share of country-days with an observed value of each time-dependent covariate.
+    With ``cumulative=True`` a panel with the cumulative number of RED transitions is added
+    after (a), and the number of transitions up to ``chosen`` is marked.
     """
     ms = monthly_summary(owid_df)
     x = ms.index.to_timestamp()
+    n_panels = 4 if cumulative else 3
+    letters = iter("abcd")
 
-    fig, axes = plt.subplots(3, 1, figsize=(10, 10), sharex=True)
+    fig, axes = plt.subplots(n_panels, 1, figsize=(10, 3.3 * n_panels), sharex=True)
 
     ax = axes[0]
     ax.bar(x, ms["events"], width=24, color=C_ORANGE, align="edge")
     ax.set_ylabel("Countries reaching RED", color=C_TEXT)
-    ax.set_title("(a) New RED transitions per month", loc="left", fontsize=11, color=C_TEXT)
+    ax.set_title(f"({next(letters)}) New RED transitions per month", loc="left", fontsize=11,
+                 color=C_TEXT)
 
-    ax = axes[1]
+    if cumulative:
+        ax = axes[1]
+        total = int(ms["events"].sum())
+        xe = ms.index.to_timestamp() + pd.offsets.MonthEnd(0)
+        ax.step(xe, ms["cum_events"], where="post", color=C_ORANGE, linewidth=2)
+        ax.axhline(total, color=C_GREY, linewidth=0.8, linestyle=":")
+        ax.set_ylabel("Cumulative RED transitions", color=C_TEXT)
+        ax.set_ylim(0, total * 1.12)
+        n_chosen = int(ms.loc[ms.index <= pd.Period(chosen, "M"), "events"].sum())
+        ax.plot(pd.Timestamp(chosen), n_chosen, "o", color=C_TEXT, ms=6, zorder=5)
+        ax.annotate(f"{n_chosen} of {total} transitions ({100 * n_chosen / total:.0f}%)\nby {pd.Timestamp(chosen):%d/%m/%Y}",
+                    (pd.Timestamp(chosen), n_chosen), textcoords="offset points", xytext=(40, -75),
+                    ha="left", fontsize=9, color=C_TEXT,
+                    arrowprops=dict(arrowstyle="-", color=C_TEXT, lw=0.8))
+        ax.set_title(f"({next(letters)}) Cumulative RED transitions", loc="left", fontsize=11,
+                     color=C_TEXT)
+
+    ax = axes[-2]
     ax.plot(x, ms["at_risk"], color=C_BLUE, linewidth=2)
     ax.set_ylabel("Countries at risk", color=C_TEXT)
     ax.set_ylim(0, ms["at_risk"].max() * 1.1)
-    ax.set_title("(b) Countries still under follow-up (not yet RED)", loc="left",
+    ax.set_title(f"({next(letters)}) Countries still under follow-up (not yet RED)", loc="left",
                  fontsize=11, color=C_TEXT)
 
-    ax = axes[2]
+    ax = axes[-1]
     for (col, lab), c in zip(TDP_COLUMNS.items(), [C_BLUE, C_ORANGE, C_AQUA]):
         ax.plot(x, 100 * ms[f"obs_{col}"], color=c, linewidth=2, label=lab)
     ax.set_ylabel("% country-days observed", color=C_TEXT)
     ax.set_ylim(0, 105)
     ax.legend(frameon=False, fontsize=9, loc="center right")
-    ax.set_title("(c) Covariate information actually reported (before imputation)",
+    ax.set_title(f"({next(letters)}) Covariate information actually reported (before imputation)",
                  loc="left", fontsize=11, color=C_TEXT)
     ax.xaxis.set_major_locator(mdates.MonthLocator(bymonth=[1, 7]))
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%m/%Y"))
