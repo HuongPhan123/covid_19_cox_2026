@@ -1,0 +1,828 @@
+% Updated manuscript, 21 December 2026.
+% Text in \new{...} / the newblock environment is new or changed with respect to the
+% manuscript of 13 July 2026; everything else is kept verbatim.
+% Compile with  pdflatex "\def\cleanversion{}\input{manuscript_updated_21_12_26}"  to hide the highlighting.
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage{adjustbox}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[round]{natbib}
+\usepackage{url}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black]{hyperref}
+\graphicspath{{figures/}}
+
+\newif\ifhl
+\ifdefined\cleanversion \hlfalse \else \hltrue \fi
+\definecolor{newtext}{RGB}{0,70,200}
+\newcommand{\new}[1]{\ifhl{\color{newtext}#1}\else#1\fi}
+\newenvironment{newtextblock}{\ifhl\color{newtext}\fi}{}
+
+\title{A Data-Driven Piece-wise Cox Proportional Hazards Model for Global COVID-19 Pandemic Progression}
+\author{Phan Thi Huong$^{1,2,\#}$, Tran Quoc Hieu$^{1,2}$, Tran Quoc Trung$^{1,2}$,\\ Nguyen Tien Dung$^{1,2}$.\\[1ex]
+\small $^1$ Ho Chi Minh City University of Technology, 268 Ly Thuong Kiet Street,\\ \small Dien Hong Ward, Ho Chi Minh City, Vietnam\\
+\small $^2$ Vietnam National University Ho Chi Minh City, Linh Xuan Ward,\\ \small Ho Chi Minh City, Vietnam\\
+\small $^\#$ Corresponding author (huongphan@hcmut.edu.vn)}
+\date{\new{December 21, 2026}}
+
+\sloppy
+\begin{document}
+\maketitle
+\ifhl
+\begin{center}\fbox{\parbox{0.9\textwidth}{\small\color{newtext} Text in blue is new or changed with respect to the version of July 13, 2026; text in black is unchanged.}}\end{center}
+\fi
+
+\begin{abstract}
+Understanding how rapidly countries progressed to high COVID-19 transmission levels is important for evaluating pandemic dynamics and supporting timely public health interventions. This paper examines the duration it took for \new{230} countries and territories to reach a ``red'' risk level during the pandemic\new{ (January 2020 -- June 2022)}, as defined by exceeding 250 daily new cases per million. The study proposed a novel \new{data-driven} piece-wise Cox proportional hazard model to account for time-dependent covariates and coefficients\new{, providing an explicit, global-level description of the risk of pandemic escalation}. \new{Model tuning identified one change point at approximately 561 days (about 18 months) after the first reported case, separating two distinct stages in the pandemic evolution. The fitted model revealed median age, the date of the first reported case, democracy group and continent as significant factors of progression to the RED stage. Vaccination coverage lowered the RED risk by 74\% (HR = 0.26 per standard deviation, $p < 0.005$) in the first pandemic stage, but showed no significant association with the transition risk in the second stage.} Furthermore, we developed a practical early warning system that monitors the recent increase in predicted risk using the estimated survival curves. The system provides 3 alert escalation levels to balance early detection against false alarms\new{, whose monitoring window and thresholds are found automatically from the data under prespecified false-alarm rates. Evaluated by nested cross-validation on countries not used for tuning, the three levels detected 56\%, 35\% and 14\% of the RED transitions at least 30 days in advance (58\%, 38\% and 19\% at least 15 days in advance) with false-alarm rates of about 32\%, 13\% and 9\%}, enabling timely intervention according to different levels of risk tolerance.
+\end{abstract}
+
+\noindent\textbf{Keywords} COVID-19 $\cdot$ Pandemic escalation $\cdot$ Vaccination $\cdot$ Risk level dashboard $\cdot$ Survival analysis $\cdot$ Cox model $\cdot$ Cross validation\new{ $\cdot$ Early warning system}.
+
+\section{Introduction}
+Since its emergence in late 2019, the COVID-19 pandemic has posed an unprecedented challenge to global public health. Owing to its rapid worldwide spread, the World Health Organization declared COVID-19 a pandemic on March 11, 2020 \citep{who2020}. As of February 25, 2025, more than 777 million confirmed cases and over 7 million deaths had been reported worldwide \citep{who2025}. Although the pandemic has largely subsided, COVID-19 remains one of the most comprehensive sources of epidemiological data, providing valuable opportunities to investigate disease dynamics and evaluate surveillance strategies. Insights gained from these analyses can support preparedness for future outbreaks and improve public health responses to emerging infectious diseases.
+
+Most COVID-19 research has concentrated on patient-level outcomes or local epidemic dynamics, such as analyses at the city or district level \citep{statsenko2021,sujath2020,salinas2020,marconi2021,anteneh2025}. In contrast, cross-country studies remain relatively limited because they require harmonized surveillance data collected under heterogeneous reporting systems and public health policies. In particular, previous studies have investigated COVID-19 from several complementary perspectives at the national level. Risk factor analyses have identified demographic, socioeconomic, and policy-related variables associated with infection and mortality. For example, \citet{chaudhry2020} used a multivariate negative binomial regression model to show that obesity prevalence, population age, border closure duration, and national income level were significantly associated with COVID-19 outcomes across 50 countries with the highest case counts. Similarly, \citet{mitrev2021} examined the influence of demographic, geographic, and economic characteristics on national mortality rates. Beyond identifying risk factors, \citet{greener2021} employed qualitative comparative analysis to evaluate national response strategies, highlighting the combined importance of widespread testing and reduced international mobility. Other studies have focused on epidemic prediction using time-series forecasting \citep{koutsellis2020} or on quantifying age-specific contributions to COVID-19 mortality through decomposition analysis \citep{aburto2022}.
+
+Existing country-level studies have primarily focused on quantifying epidemic burden, such as predicting case counts, mortality, or recoveries and identifying their associated risk factors. However, for epidemic surveillance, understanding when an outbreak is likely to escalate is equally important as estimating how severe it may become. Consequently, survival analysis has been widely applied to model time-to-event outcomes in COVID-19 research, particularly in public health \citep{salinas2020,thai2020,lu2022,kaso2022} and economics \citep{leurcharusmee2022,bieszk2022}. \citet{lu2022} investigated the time-to-death of COVID-19 patients using the Cox model with clinical characteristics and laboratory parameters as potential risk factors. Likewise, the time-to-collapses of micro and small enterprises were considered as the event of interest in the Cox model \citet{leurcharusmee2022} with the owner characteristics, employment and business strategies as model risk factors. However, these studies only focused on specific fields within a country, and therefore did not show how the COVID-19 epidemic developed at the national level.
+
+According to \citet{harvard2020}, the severity of a COVID-19 outbreak can be classified according to the number of daily new cases. Specifically, countries and territories are categorized into four alert levels, denoted by the colors green, yellow, orange, and red, in increasing order of severity. The highest alert level (red) is reached when the daily incidence exceeds 250 new cases per million population. Motivated by this classification, this study investigates a previously unexplored question: how long does it take for a country or a territory to reach the red level, once it has recorded the first infected case (Time-to-Red)? With the best of our knowledge we believe that there is no previous study of modeling the duration of COVID-19 outbreaks using survival modeling approach.
+
+Our study considers a global longitudinal dataset comprising \new{230} countries and territories, in which many epidemiological indicators evolve over time. Such time-varying covariates violate the assumptions of the standard Cox proportional hazards model, motivating the use of extended Cox models for time-to-event analysis. Existing approaches typically account for temporal variation by modeling either covariates or their effects using parametric \citep{bellera2010,zhang2018} or nonparametric methods \citep{austin2022}. However, they generally consider only one source of temporal variation at a time, rather than allowing both the covariates and their effects to evolve simultaneously. In the context of pandemic escalation, this limitation is important because epidemiological factors, such as vaccination coverage and public health interventions, change over time, and their effects on escalation risk are also expected to vary. In addition, highly flexible nonparametric models often incur greater computational cost and increase the risk of overfitting.
+
+To address these challenges, we propose a piecewise Cox modeling framework in which both time-dependent covariates and their effects are approximated as piecewise constants over distinct phases of the pandemic. The temporal boundaries are determined automatically using a data-driven optimization procedure, enabling the model to capture changes in epidemic dynamics while maintaining interpretability. By simplifying the estimated function forms, we reduced the computational cost and avoided overfitting. Overall, the proposed piecewise Cox model provides two key outputs:
+\begin{enumerate}
+\item It identifies the factors associated with pandemic escalation and quantifies their effects on the hazard of reaching the highest risk level.
+\item It estimates survival probabilities for the time-to-red, providing dynamic estimates of the likelihood that a country remains below the highest risk level over time.
+\end{enumerate}
+Building upon these survival estimates, we further develop an early warning system with three alert levels. This framework enables decision-makers to balance timely intervention against the confidence of the warning according to different levels of risk tolerance.
+\new{The warning points of the three levels, that is, the monitoring window and the alert thresholds, are not fixed by hand: they are found automatically from the data under prespecified false-alarm rates, and the resulting system is evaluated on countries that were not used to find them.}
+
+\begin{newtextblock}
+The main contributions of this study are as follows.
+\begin{itemize}
+\item \textbf{Epidemiological contributions.} (i) We propose an explicit approach to describe the risk of pandemic escalation: the escalation of a national outbreak is formulated as the time a country or territory needs to reach the highest (RED) risk level after its first reported case, and its risk is described by interpretable hazard ratios and by predicted survival curves. (ii) The model is built at the global level, covering 230 countries and territories with very different health systems, reporting practices and policies, which allows risk factors and pandemic stages to be compared across countries.
+\item \textbf{Technical contributions.} (iii) The framework is data-driven: the number and positions of the pandemic stages, the regularisation of the model and every parameter of the warning rule are estimated from the data rather than fixed a priori. (iv) The piece-wise Cox model is designed to describe the stages of the pandemic: both the time-dependent covariates and their effects are allowed to change between stages whose boundaries are optimal cutting points chosen by cross-validated Bayesian optimization. (v) The early warning system provides three alert levels whose warning points are found fully automatically from the data, by a selection rule with an explicit false-alarm guarantee, and whose performance is estimated by nested cross-validation.
+\end{itemize}
+\end{newtextblock}
+
+The rest of the paper is organized as follows. Section 2 introduces the process of constructing a Covid-19 survival dataset. Some descriptive statistics are shown in section 3. The time-varying Cox model and auto-tuning algorithm are introduced by section 4. Section 5 discusses the significant factors identified by the fitted model and presents the proposed early warning system\new{, together with the automatic selection of its warning points}. Finally, section 6 provides some conclusions and discussions.
+
+\section{Data Introduction}
+The dataset was mainly aggregated from three trustful public sources: Our World in Data (OWID) \citep{who2025}, World Bank (WB)\citep{worldbank2021} and Economist Inteligence (EUI) \citep{eiu2024}. First, we used daily data from OWID to extract the demographic and epidemic profiles of 255 countries and territories. The dataset was then enriched by adding the economic classification from the world bank data and country's democracy information retrieved from EUI. The dataset comprises 370691 rows for 255 countries, with 10 features recorded from the start of the COVID-19 pandemic, covering data collected from January 2020 to June 2024. Figure~\ref{fig:sources} summarizes main variables in the dataset according to data sources.
+
+The COVID-19 dataset was then arranged into a survival data format, which consists of three components: event, duration, and features. Our study was based on the research of Harvard's Global Health Institute and Edmond J. Safra Center for Ethics which informed a new COVID Risk Level map. This research displays the COVID risks in four levels of green, yellow, orange, and red based on daily new infection rates \citep{harvard2020}. In our study, we are interested in countries in
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{orig_fig1_sources.png}
+\caption{Data sources and variables in the dataset.}
+\label{fig:sources}
+\end{figure}
+
+\noindent the green zone which had the daily new cases per million people less than 10 and countries in the red zone which had the daily new cases per million people exceeded 250. Therefore, the variable \textbf{new cases smoothed per million} (NCSPM) is the key to construct our survival dataset. For each country or territory, we defined the \textit{Duration} which is the number of days once a country reported its first infected case ($NCSPM > 0$) until it was classified as a red region ($NCSPM > 250$), or until the end of the study period if the country hasn't yet been in RED. The \textit{Event} was defined as the country transiting into the red region. Since 11 countries were recorded as having no reported first cases of infection, so we retained only 232 countries with 6 time-independent features and 4 time-dependent features in our study. The details of variables of the dataset are given in table~\ref{tab:indep} and table~\ref{tab:dep} of the supplementary.
+
+\begin{newtextblock}
+Although the collected data extend to June 2024, the study period was restricted to January 2020 -- 30 June 2022. As detailed in section 3 (Figure~\ref{fig:studyperiod}), 162 of the 170 transitions to RED (95\%) had occurred by 30 June 2022 and no transition occurred after December 2022, whereas the time-dependent covariates were increasingly unreported afterwards (total tests are no longer reported from July 2022). Extending the follow-up to 2024 would mainly add about two years of imputed covariates for countries that were no longer at risk of a first transition. Countries that reached RED after 30 June 2022 were therefore censored at that date, and the two territories whose first case was reported after it (Pitcairn and Saint Helena) were excluded. The final survival dataset comprises 230 countries and territories, with 162 events and 68 censored observations, and a maximum follow-up of 908 days.
+\end{newtextblock}
+
+Combining four large datasets from different sources into one survival dataset posed many challenges, two keys of which were data reliability and data missing. Firstly, we aim to analyze the effect of Covid-19 in the international scope, which arise the problem of unreliable data, especially those data that have significant impact on our analyses. For example, the data about the first case of Covid-19 recorded by OWID may not be the same as the data recorded by the World Health Organization (WHO) or other sources, which lead to the late or early of the time-in-risk of that country when analysis the survival time. The second key challenge is the data missingness. The issue of missing values may be the results of inconsistency and homogeneity among datasets, or it may be the case that those values are actually nonexistent. For example, some countries in the same international organization, such as England, Northern Ireland, Scotland and Wales, are recorded as one country in OWID, but they are recorded as four different countries in the World Bank dataset. This leads to the problem of homogeneity among countries, which is very important for our analyses and the need to find another resource to ensure the homogeneity of the data. Furthermore, the inconsistency in the data collection between different single countries and different resource may raise the challenge in combining process. Some statistics have different collection mechanism such as recorded by days, or by weeks, or by months. Beside, some data may be recorded earlier in the stage of the pandemic, while others may be recorded later. All of this issues leads to the problem of missing data when merging in the final datasets. We will make further investigation through analyzing the data pattern and proposing a two-stage missing value imputation. The details of data reprocessing are given in section~\ref{sec:missing} and section~\ref{sec:imputation} of the supplementary.
+
+\section{Descriptive statistics}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{fig2_map.png}
+\caption{Geographical map of event and censored regions. The blue circles indicates the countries/territories which haven't yet transformed to the RED region. The red crosses indicates the countries/territories were notified as the RED regions. The size of the circles and the crosses shows the number of days for each country or territory from the first recorded case until be RED or be censored\new{ (study period January 2020 -- June 2022)}.}
+\label{fig:map}
+\end{figure}
+
+Figure~\ref{fig:map} shows the geographical map of event and censored regions. We observed that until \new{June 2022} the Covid-19 pandemic affected almost countries/territories over the world, especially in Europe and in Americas. The outbreaks in Western Europe and the Middle Americas were particularly severe, with dense tiny crosses showing rapid development of the pandemic. In contrast, the Africa is less affected by the pandemic, almost territories in Africa have not undergone the red threshold. Table~\ref{tab:summary} of the supplementary shows a summary of data features. The categorical variables are recorded as frequencies and continuous variables are summarized by \new{mean values followed by their 95\% confidence intervals} in the parentheses. The variable Period from 1 to 4 are corresponding to the quartile intervals of the study time, which is \new{up to 908 days after the first reported case (January 2020 to June 2022)}. Figure~\ref{fig:redmonth} shows the number of countries reaching RED by month. The first country reaching RED is observed in March 2020, while the last is recorded at the December 2022. The plot suggests that the most intense time of the epidemic occurred between the end of 2020 and the begin of 2021 during which more than 20 countries turned RED each month between October and December 2020. After that, there are 2 more extreme epidemic times which are around the August 2021 and January 2022. People vaccinated per hundred starts to be reported from January 2021 - 10 months after the first RED transformation, as shown in Figure~\ref{fig:vacc}. This value are recorded steadily throughout 2021. In many countries, this number reaches the peak at around March 2021 to September 2021. Especially, in Africa, a high number of newly vaccinated people per hundred are extreme high during two months after the first recorded. However, starting from 2022, the number drops significantly, with only a few countries reporting data - although January 2022 observed an intense epidemic period during which more than 10 countries turned RED. Meanwhile, as shown in \ref{fig:tests}, new tests per thousand are recorded early and consistently from early 2020 to mid-2022, with testing intensity peaking mostly between mid-2020 and early 2022. In some countries, the testing per thousand are peaked in some specific periods, which are aligned with the high number of countries transforming into the RED zone, especially highest in January 2022.
+
+Figure~\ref{fig:stringency} illustrates how the stringency index changes over the observation time. At the beginning, most countries are in the lowest level of tightening. As the first RED event at March 2020, more than half of these countries set the highest level of stringency (index 75-100) while a quarter of them fall into the index range of 50 to 75. In the next 2 months, the number of countries in the highest stringency status still overwhelms the others before gradually decreasing in the subsequent time. In general, most nations maintained extremely stringent national control during the period between the first and last recorded RED transition. Countries' stringency indices begin to decline in April 2021 and reach almost zero by the end of 2022, while there are two further epidemic peak periods during this period (figure~\ref{fig:redmonth}). This suggests that by the time, countries have other way to deal with the epidemic other than the tightness. From 2023 onward, the stringency index was no longer collected, clearly reflecting a decline in interest of this feature regarding the epidemic. No additional countries were reported to have transitioned into RED, and similarly, no new COVID-19 testing data was reported during this period. Furthermore, only a few countries continued to collect vaccinated data, further supporting this conclusion.
+
+\begin{newtextblock}
+These observations motivate the choice of the end of the study period. Figure~\ref{fig:studyperiod} compares the monthly RED transitions, the number of countries still at risk and the share of covariate values actually reported. After June 2022 only 8 transitions remain (07--12/2022), mostly in small islands whose first case was reported in 2022 (Pitcairn, Saint Helena, Micronesia, Tuvalu, Marshall Islands), together with Guatemala, China and Tokelau; total tests are no longer reported from July 2022, and the share of reported vaccination values keeps decreasing. With the original end of the data (June 2024), the last two years would add almost no events but long imputed covariate series for the 62 countries that never reached RED. We therefore end the study period on 30 June 2022, which keeps 95\% of the events while restricting the analysis to the period in which the covariates were actually reported.
+\end{newtextblock}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{orig_fig3_red_month.png}
+\caption{Number of countries reaching RED by month}
+\label{fig:redmonth}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\textwidth]{orig_fig4_vacc.png}
+\caption{People vaccinated per hundred by month}
+\label{fig:vacc}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\textwidth]{orig_fig5_tests.png}
+\caption{Total test per thousand by month}
+\label{fig:tests}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{orig_fig6_stringency.png}
+\caption{Stringency index summarized by month}
+\label{fig:stringency}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{study_period_diagnostics.png}
+\caption{\new{Choice of the end of the study period. (a) New RED transitions per month; (b) countries still under follow-up (not yet RED); (c) share of country-days with a reported (not imputed) value of each time-dependent covariate. Vertical lines: candidate end dates (03/2022, 12/2022) and the chosen end date (30/06/2022).}}
+\label{fig:studyperiod}
+\end{figure}
+
+\section{Piece-wise Cox model}
+The Cox proportional hazard model extended to allow the time dependent covariates was early introduced by \citet{therneau1997}. The hazard function is expressed as below.
+\begin{equation}
+h(t|X, Z(t)) = \lambda_0(t) \times \exp\left(\beta X + \alpha Z(t)\right)
+\end{equation}
+where $h_0(t)$ is the baseline hazard function, $X$ is the fixed-time covariate corresponding with the fix cofficient $\beta$, $Z(t)$ and $\alpha$ are the time-dependent covariate and coefficient respectively. Various time-dependent Cox models was proposed based on different approaches of modeling the function $Z(t)$. In this study, we employed a piecewise step function to describe the functions $Z(t)$ and $\alpha(t)$ in order to accommodate both the time-dependent covariate and the time-dependent coefficient. The piece-wise Cox model is written as below.
+\begin{equation}
+h_{t_s}(t|X, Z_{t_s}) = \lambda_{0,t_s}(t) \times \exp\left(\beta X + \alpha_{t_s} Z_{t_s}\right)
+\end{equation}
+where $t_s$ are the cutting points of the whole studied time duration, $\alpha_{t_s}$ and $Z_{t_s}$ are constant covariate and constant coefficient during the period of time $t_s$ and $t_{s-1}$, the baseline hazard function is also defined differently for different time periods. This formulation is conceptually related to the stratified Cox model \citep{ata2007}. However, instead of defining strata by categorical variables, the proposed model partitions the study period into temporal intervals, allowing both the baseline hazard and the coefficients of time-dependent covariates to vary across different phases of the pandemic.
+
+Given the cutting points $t_s$, the coefficients $\beta$, $\alpha_{t_s}$ and the baseline hazard function $h_{0,t_s}$ are estimated by maximum likelihood techniques \citep{harrell2001}. A predefined collection of cut-off points should lead to misleading conclusions. Therefore, we designed a machine learning algorithm which combines k-fold cross validation and Bayesian optimization to automatically define the optimal cut-off points. The target objective is to maximize the model's C-index. The C-index is computed as the ratio of concordant pairs to the total number of event and in-risk subject pairs at each risk time. A pair is considered concordant if, at a given time, the event subject has a lower survival probability than the in-risk subject. The algorithm is described in algorithm~\ref{alg:tuning} and implemented using the Optuna python package. \new{To avoid degenerate stages whose coefficients cannot be estimated, a configuration is rejected when any of its stages contains fewer than 10 transitions to RED. The search used 30 trials with a fixed random seed, between 2 and 6 stages, and stratified 5-fold cross validation.}
+
+\begin{algorithm}[H]
+\caption{Hyperparameters tuning to find the optimal cut-off points}
+\label{alg:tuning}
+\begin{algorithmic}[1]
+\State \textbf{Input:}
+\State \quad tdp\_dt = Time dependent dataset
+\State \quad idp\_dt = Time independent dataset
+\State \textbf{Hyperparameters:}
+\State \quad num\_of\_stages = number of separated stages
+\State \quad cutting\_points = list of cutting points
+\State \quad l1\_penalized = L1 regularization (Lasso) for fitting model
+\State \quad l2\_penalized = L2 regularization (Ridge) for fitting model
+\State \textbf{Objective:} Maximize C-index of model after fitting
+\State \textbf{Algorithm:}
+\State best\_value $\gets -\infty$
+\For{each trial}
+\State \textbf{Step 1:} Automatically suggested hyperparameters using Bayesian optimization
+\State \quad num\_of\_stages $\gets$ suggest an integer
+\State \quad cutting\_points $\gets$ suggest a list of (num\_of\_stages $-$ 1) integers
+\State \quad l1\_penalized $\gets$ suggest a float number between 0 and 1
+\State \quad l2\_penalized $\gets$ suggest a float number between 0 and 1
+\State \new{\quad \textbf{if} a stage defined by cutting\_points contains fewer than 10 RED events \textbf{then}}
+\State \new{\qquad objective $\gets 0$; reject the configuration and go to the next trial}
+\State \textbf{Step 2:} Prepare counting process data using the num\_of\_stages and the cutting\_points
+\State \quad CP\_dt $\gets$ merge tdp\_dt and idp\_dt
+\State \textbf{Step 3:} Do k-fold cross validation
+\State \quad k\_folds $\gets$ split CP\_dt into k folds
+\For{each fold\_k in k\_folds}
+\State valid\_data $\gets$ fold\_k.
+\State train\_data $\gets$ merge (K $-$ 1) remaining folds.
+\State model $\gets$ Fit piece-wise Cox model with train\_data and the suggested hyperparameters.
+\State Compute C-index of model on valid\_data
+\EndFor
+\State objective $\gets$ Average C-index of all model
+\If{objective is better than best\_value}
+\State best\_value $\gets$ objective
+\State best\_hyperparams $\gets$ (num\_of\_stages, cutting\_points, l1\_penalized, l2\_penalized)
+\EndIf
+\EndFor
+\State \Return best\_hyperparams
+\end{algorithmic}
+\end{algorithm}
+
+\section{Results}
+\subsection{\new{Regression: significant factors and stages of the pandemic}}
+To identify the factors associated with the risk of transition to the RED stage, we fitted the piece-wise Cox proportional hazards model using data from all \new{230} countries. The model was configured with the optimal cut-off points and regularization parameters determined by Algorithm~\ref{alg:tuning}\new{: two stages separated by one cutting point at 561 days, with l1\_penalized = 0.51 and l2\_penalized = 0 (the best cross-validated C-index was 0.742). Since the overall penalty strength is zero, the final model is effectively unpenalized. The first stage contains 133 of the 162 RED transitions and the second stage 29.} The three time-varying covariates--stringency index, people vaccinated, and total tests---were aggregated separately within each time interval defined by the selected cut-off points. \new{Specifically, the stringency index was represented by the mean value within each interval. The people vaccinated and total tests variables, which are cumulative, were represented by their maximum value within each interval, that is, the last value observed before the end of the interval or the end of follow-up.} All remaining covariates were treated as time-invariant throughout the study period. \new{All covariates were standardized, so that each hazard ratio corresponds to an increase of one standard deviation.} Statistical significance was assessed using a two-sided significance level of $p < 0.05$. The estimated coefficients, hazard ratios, confidence intervals, and corresponding p-values are summarized in Table~\ref{tab:cox}.
+
+\begin{table}[H]
+\centering
+\begin{newtextblock}
+\caption{Results of the Piece-wise Cox model\new{ (study period January 2020 -- June 2022, 230 countries, 162 events; cutting point 561 days). Baselines: Oceania (continent), flawed democracy (group), upper-middle income (classification).}}
+\label{tab:cox}
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{adjustbox}{max width=\textwidth}\begin{tabular}{lrrrrrrrrrr}
+\toprule
+ & coef & exp(coef) & se(coef) & \shortstack{coef lower\\95\%} & \shortstack{coef upper\\95\%} & \shortstack{exp(coef)\\lower 95\%} & \shortstack{exp(coef)\\upper 95\%} & z & p & $-\log_2(p)$\\
+\midrule
+classif. HIGH-INCOME & 0.13 & 1.13 & 0.11 & -0.09 & 0.35 & 0.91 & 1.41 & 1.12 & 0.26 & 1.93\\
+classif. LOW-INCOME & -0.24 & 0.79 & 0.15 & -0.54 & 0.06 & 0.58 & 1.06 & -1.56 & 0.12 & 3.06\\
+classif. LOWER-MIDDLE INCOME & -0.24 & 0.78 & 0.14 & -0.51 & 0.02 & 0.60 & 1.03 & -1.78 & 0.08 & 3.73\\
+continent Africa & -0.09 & 0.91 & 0.25 & -0.58 & 0.40 & 0.56 & 1.49 & -0.37 & 0.71 & 0.49\\
+continent Asia & 0.33 & 1.39 & 0.19 & -0.04 & 0.70 & 0.96 & 2.01 & 1.74 & 0.08 & 3.60\\
+continent Europe & 0.35 & 1.41 & 0.18 & -0.00 & 0.70 & 1.00 & 2.00 & 1.94 & 0.05 & 4.26\\
+continent North America & 0.27 & 1.31 & 0.16 & -0.04 & 0.59 & 0.96 & 1.80 & 1.70 & 0.09 & 3.48\\
+continent South America & 0.29 & 1.33 & 0.11 & 0.06 & 0.51 & 1.06 & 1.67 & 2.49 & 0.01 & 6.29\\
+group Authoritarian & -0.42 & 0.66 & 0.13 & -0.66 & -0.17 & 0.51 & 0.84 & -3.30 & $<$ 0.005 & 10.03\\
+group Full democracy & -0.02 & 0.98 & 0.08 & -0.18 & 0.14 & 0.84 & 1.15 & -0.21 & 0.83 & 0.26\\
+group Hybrid regime & -0.05 & 0.95 & 0.11 & -0.26 & 0.17 & 0.77 & 1.18 & -0.43 & 0.66 & 0.59\\
+median age & 0.84 & 2.31 & 0.17 & 0.51 & 1.16 & 1.67 & 3.19 & 5.04 & $<$ 0.005 & 21.07\\
+people vaccinated::strata 1 & -1.36 & 0.26 & 0.20 & -1.74 & -0.97 & 0.18 & 0.38 & -6.93 & $<$ 0.005 & 37.84\\
+people vaccinated::strata 2 & -0.18 & 0.83 & 0.23 & -0.63 & 0.27 & 0.53 & 1.30 & -0.80 & 0.42 & 1.24\\
+population & -0.34 & 0.71 & 0.18 & -0.68 & 0.01 & 0.51 & 1.01 & -1.91 & 0.06 & 4.17\\
+start date & 1.41 & 4.10 & 0.15 & 1.11 & 1.71 & 3.03 & 5.55 & 9.16 & $<$ 0.005 & 64.03\\
+stringency index::strata 1 & 0.72 & 2.04 & 0.27 & 0.19 & 1.24 & 1.21 & 3.45 & 2.69 & 0.01 & 7.11\\
+stringency index::strata 2 & 0.33 & 1.39 & 0.28 & -0.22 & 0.89 & 0.80 & 2.42 & 1.17 & 0.24 & 2.05\\
+total tests::strata 1 & 0.50 & 1.64 & 0.14 & 0.23 & 0.76 & 1.26 & 2.14 & 3.66 & $<$ 0.005 & 11.97\\
+total tests::strata 2 & 0.15 & 1.16 & 0.15 & -0.15 & 0.46 & 0.86 & 1.58 & 0.98 & 0.33 & 1.61\\
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{newtextblock}
+\end{table}
+
+\begin{newtextblock}
+Firstly, the model recommends one notable time point of the pandemic: 561 days (about 18 months) after a region recorded the first infected case. This optimal cutting point divides the pandemic into two important stages. The first stage covers the initial waves of 2020 and 2021, during which most countries escalated (133 of the 162 transitions) and vaccination campaigns were rolled out; the second stage corresponds to the late period, from mid-2021 for the earliest-infected countries, in which the remaining 29 countries reached RED. The cutting point was not fixed in advance but selected by Algorithm~\ref{alg:tuning} among configurations with 2 to 6 stages, so the two-stage structure is itself a finding of the data-driven procedure: the effects of the time-dependent factors differ markedly between the two stages.
+
+According to table~\ref{tab:cox}, vaccination is the factor with the strongest protective effect in the first pandemic stage: each increase of one standard deviation in the number of fully vaccinated people per hundred lowers the RED risk by 74\% (HR = 0.26, 95\% CI 0.18--0.38, p value $< 0.005$). In the second stage, the effect is no longer statistically significant (HR = 0.83, p value = 0.42), which is consistent with the high and homogeneous coverage reached by the countries still at risk at that time and with the small number of events in this stage. Part of the first-stage association may also reflect the timing of vaccine roll-out: countries that turned RED in 2020 could not yet be vaccinated, as mentioned in section 3, although the model adjusts for the date of the first reported case. The vaccination effect should therefore be read as an association rather than a causal effect.
+
+The stringency index (HR = 2.04, p value = 0.01) and the total tests (HR = 1.64, p value $< 0.005$) are positively associated with the RED risk in the first stage, and not significant in the second stage. These associations most likely reflect reverse causation and detection rather than harmful effects: governments tightened their measures when the number of cases was rising, and countries that tested more confirmed more of their cases and therefore crossed the threshold of 250 daily cases per million earlier. Table~\ref{tab:cox} further shows that older countries have a higher risk of pandemics (p value $< 0.005$, HR = 2.31). Additionally, the RED risk is substantially larger in the later-infected nations (p value $< 0.005$, HR = 4.10), which reached RED faster after their first case. Authoritarian regimes have a lower risk (p value $< 0.005$, HR = 0.66) than flawed democracies, which may partly reflect differences in testing and reporting. South American countries have a higher risk than the Ocean continent, which serves as the baseline (p value = 0.01, HR = 1.33), while the other continents do not differ significantly; in particular, the group of African countries no longer differs from Oceania once the study period is restricted to June 2022 (HR = 0.91, p value = 0.71). The economic classification and the population size are not significant at the 5\% level.
+\end{newtextblock}
+
+\subsection{\new{Prediction: global risk curves and the early warning system}}
+To demonstrate the practical utility of the proposed method, we developed an early warning system that estimates the risk of each country transitioning to the RED stage. The system generates warnings based on the predicted survival probability at a given time, allowing decision-makers to assess the likelihood of a future RED transition. To evaluate the system under realistic prediction settings, the model was trained and tested on disjoint datasets. Owing to the limited number of countries available for analysis, we adopted leave-one-out cross-validation (LOOCV). Specifically, for each iteration, the piece-wise Cox model was trained using data from all countries except one, and the trained model was then used to predict the survival curve of the held-out country. This procedure was repeated until every country had served once as the test sample. \new{To prevent information about the held-out country from entering the training data through the imputation, the second (MissForest) stage of the imputation was also refitted in every iteration on the 229 training countries only, and then used to fill the missing values of the held-out country (section~\ref{sec:ewimputation} of the supplementary). The cutting point and the penalty selected in section 5.1 were kept fixed in all iterations.} Figure~\ref{fig:curves} illustrates the resulting predicted survival curves for all countries\new{, which describe the risk of pandemic escalation of every country at the global level}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{fig7_curves.png}
+\caption{Predicted survival curves for countries.}
+\label{fig:curves}
+\end{figure}
+
+The proposed piece-wise Cox model demonstrates good predictive performance, as reflected by a C-index of 0.81 \new{(0.813)} and the clear separation between the predicted survival curves of event and censored countries. However, the absolute survival probability at a single time point is not sufficient for issuing early warnings. At the observed RED transition time, several event countries still retained survival probabilities above 0.5, whereas some censored countries reached comparable or even lower survival probabilities by the end of the observation period. In contrast, countries that eventually transitioned to the RED stage generally exhibited a more rapid decline in survival probability over time. To suggest an early warning system, we propose a dynamic risk score that quantifies the recent increase in predicted risk over the previous $k$ days, rather than relying solely on the current survival probability. Specifically, the risk score $R(t, k)$ at time $t$ is defined as the relative increase in predicted risk over the preceding $k$ days:
+\begin{equation}
+R(t,k) = 1 - \frac{S(t)}{S(t-k)},
+\label{eq:risk}
+\end{equation}
+where $S(t)$ denotes the predicted survival probability at time $t$. A warning is issued whenever $R(t, k)$ exceeds a predefined threshold $T$.
+
+\begin{newtextblock}
+\paragraph{Automatic selection of the early warning points.}
+The monitoring window $k$ and the thresholds of the three alert levels are selected automatically from the LOOCV survival curves. Let $i = 1, \dots, n$ index the countries, $D_i$ be the follow-up time of country $i$ (its RED day if $\delta_i = 1$, its last day of follow-up if $\delta_i = 0$), and $S_i(t)$ its predicted survival curve, read as a step function with $S_i(u) = 1$ for $u \le 0$, so that $R_i(t,k)$ in \eqref{eq:risk} uses only the curve up to day $t$. Let $N_1$ and $N_0$ denote the $n_1$ RED and the $n_0$ non-RED countries, and $L$ a minimum lead time: a warning is useful only if it is issued at least $L$ days before the transition. The admissible days of country $i$ are
+\begin{equation}
+\mathcal{A}_i = \{\, t : 0 \le t \le D_i - L\,\delta_i \,\},
+\end{equation}
+and each country is summarized by its highest risk score over these days,
+\begin{equation}
+M_i(k) = \max_{t \in \mathcal{A}_i} R_i(t,k), \qquad M_i(k) = -\infty \text{ if } \mathcal{A}_i = \emptyset .
+\end{equation}
+For a non-RED country, any warning during its follow-up is a false alarm; for a RED country, only warnings issued at least $L$ days before the transition are counted as detections. Each alert level $\ell \in \{\text{Advisory}, \text{Watch}, \text{Warning}\}$ is defined by a maximal false-alarm rate $\alpha_\ell$. Its threshold is an order statistic of the non-RED scores,
+\begin{equation}
+T_\ell(k) = M_{(r_\ell)}(k), \qquad r_\ell = \left\lceil (1-\alpha_\ell)(n_0+1) \right\rceil,
+\end{equation}
+where $M_{(1)}(k) \le \dots \le M_{(n_0)}(k)$ are the sorted scores of the non-RED countries ($T_\ell(k) = +\infty$ if $r_\ell > n_0$). The scores $M_i(k)$ do not depend on $\alpha_\ell$: the rate only selects the rank of the threshold, and for a new non-RED country exchangeable with the $n_0$ countries used to set it, this choice guarantees that the probability of a false alarm does not exceed $\alpha_\ell$ \citep{vovk2005,lei2018,tong2018}. The true positive rate of level $\ell$ is $\mathrm{TPR}_\ell(k) = n_1^{-1}\,\#\{ i \in N_1 : M_i(k) > T_\ell(k)\}$, and the window is chosen to maximize the mean true positive rate of the three levels, $\overline{\mathrm{TPR}}(k)$:
+\begin{equation}
+k^* = \min\left\{ k \in \mathcal{K} : \overline{\mathrm{TPR}}(k) \ge \max_{k' \in \mathcal{K}} \overline{\mathrm{TPR}}(k') - \varepsilon \right\},
+\end{equation}
+with $\mathcal{K} = \{7, \dots, 150\}$ days and a tolerance $\varepsilon = 0.01$, so that among windows with practically equal performance the shortest one is retained. The early warning point of country $i$ at level $\ell$ is then the first admissible day on which the risk score exceeds the threshold,
+\begin{equation}
+\tau_{i,\ell} = \min\{\, t \in \mathcal{A}_i : R_i(t,k^*) > T_\ell(k^*) \,\},
+\end{equation}
+and its lead time is $D_i - \tau_{i,\ell} \ge L$. The average lead time (ALT) of a level is the mean lead time over the detected RED countries.
+
+Because the thresholds and the window are selected on the same curves, their performance on these curves is optimistic. The selection rule was therefore evaluated by stratified nested 5-fold cross-validation \citep{varma2006}: in each outer fold, $k^*$ and the three thresholds were selected on the training countries only and then applied once to the held-out countries; the results of the five held-out folds were pooled, and 95\% confidence intervals were obtained from 2000 bootstrap resamples of countries \citep{efron1993}. The final rule reported for practical use is obtained by applying the same selection to all 230 countries. The whole procedure is summarized in Algorithm~\ref{alg:ews}. We used false-alarm rates of 30\% (Advisory), 15\% (Watch) and 10\% (Warning), and report two minimum lead times, $L = 30$ and $L = 15$ days.
+
+\begin{algorithm}[H]
+\caption{Automatic selection of the early warning points}
+\label{alg:ews}
+\begin{algorithmic}[1]
+\State \textbf{Input:} LOOCV survival curves $S_i$, follow-up $D_i$, status $\delta_i$, $i = 1,\dots,n$; rates $\alpha_\ell$; lead time $L$; windows $\mathcal{K}$; tolerance $\varepsilon$
+\Function{Scores}{$\mathcal{K}, L$}
+\For{each country $i$ and each $k \in \mathcal{K}$}
+\State $M_i(k) \gets \max_{t \in \mathcal{A}_i} \left(1 - S_i(t)/S_i(t-k)\right)$ \Comment{$-\infty$ if $\mathcal{A}_i$ is empty}
+\EndFor
+\EndFunction
+\Function{SelectRule}{$M$, countries}
+\For{each $k \in \mathcal{K}$ and each level $\ell$}
+\State $T_\ell(k) \gets$ the $\lceil (1-\alpha_\ell)(n_0+1) \rceil$-th smallest $M_i(k)$ of the non-RED countries
+\State $\mathrm{TPR}_\ell(k) \gets$ share of RED countries with $M_i(k) > T_\ell(k)$
+\EndFor
+\State $k^* \gets$ smallest $k$ with $\overline{\mathrm{TPR}}(k) \ge \max_{k'} \overline{\mathrm{TPR}}(k') - \varepsilon$
+\State \Return $k^*$, $\{T_\ell(k^*)\}_\ell$
+\EndFunction
+\State $M \gets$ \Call{Scores}{$\mathcal{K}, L$} \Comment{each $M_i(k)$ uses only the curve of country $i$}
+\For{each outer fold $f$ of a stratified 5-fold split}
+\State $(k_f, T_f) \gets$ \Call{SelectRule}{$M$, training countries of $f$}
+\State issue warnings $\tau_{i,\ell}$ for the held-out countries of $f$ with $(k_f, T_f)$
+\EndFor
+\State pool the held-out warnings: TPR, FPR and ALT per level; 95\% CI by bootstrap over countries
+\State $(k^*, T^*) \gets$ \Call{SelectRule}{$M$, all countries} \Comment{final rule}
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{Performance of the early warning system.}
+Figure~\ref{fig:tprk}a shows the mean detection rate as a function of the window $k$ when the thresholds are set on all countries. The curves are flat: windows between about 30 and 150 days give similar detection rates, and the selection retains $k^* = 50$ days for both minimum lead times. The final rule therefore monitors the increase of the predicted risk over the previous 50 days, and the three early warning points are reached when this increase exceeds 0.095 (Advisory), 0.183 (Watch) and 0.455 (Warning). Table~\ref{tab:ews} reports the performance of these levels on held-out countries.
+
+\begin{table}[H]
+\centering
+\caption{Performance of the early warning system in nested 5-fold cross-validation (held-out countries pooled; 95\% bootstrap confidence intervals in brackets). Final rule selected on all 230 countries: $k^* = 50$ days, thresholds 0.095 (Advisory), 0.183 (Watch) and 0.455 (Warning).}
+\label{tab:ews}
+\small
+\begin{adjustbox}{max width=\textwidth}\begin{tabular}{llccc}
+\toprule
+Minimum lead time & Level (false-alarm rate $\alpha_\ell$) & TPR (\%) & FPR (\%) & ALT (days)\\
+\midrule
+\multirow{3}{*}{$L = 30$ days} & Advisory (30\%) & 56.2 (48.5--63.4) & 32.4 (21.5--43.7) & 142 (123--163)\\
+ & Watch (15\%) & 35.2 (28.0--42.4) & 13.2 (6.0--22.0) & 125 (104--148)\\
+ & Warning (10\%) & 13.6 (8.4--18.7) & 8.8 (2.7--16.4) & 105 (69--150)\\
+\midrule
+\multirow{3}{*}{$L = 15$ days} & Advisory (30\%) & 58.0 (50.6--65.2) & 30.9 (20.0--42.3) & 134 (117--155)\\
+ & Watch (15\%) & 37.7 (30.3--45.0) & 13.2 (6.0--22.0) & 115 (94--137)\\
+ & Warning (10\%) & 19.1 (13.4--25.2) & 8.8 (2.7--16.4) & 82 (55--119)\\
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+With a minimum lead time of 30 days, the Advisory level, which prioritizes early detection, detects 56\% of the RED transitions on average 142 days in advance, at the cost of a false-alarm rate of 32\%. The Watch level provides a more balanced trade-off, detecting 35\% of the transitions 125 days in advance with 13\% false alarms. The Warning level prioritizes warning reliability: it raises false alarms for 9\% of the non-RED countries and detects 14\% of the transitions, 105 days in advance. Reducing the minimum lead time to 15 days increases the detection rates of the three levels to 58\%, 38\% and 19\% with the same false-alarm rates, at the price of shorter lead times (134, 115 and 82 days). The observed false-alarm rates stay close to the prespecified rates, although their confidence intervals are wide because each outer fold contains only 13 or 14 non-RED countries (Figure~\ref{fig:tprk}b). Six RED countries (Andorra, Cook Islands, Estonia, Kiribati, Niue and San Marino) turned RED within their first 30 days and can never be warned 30 days in advance; with $L = 15$ days only Kiribati remains. Together, these three alert levels provide a flexible warning framework that allows decision-makers to select an appropriate level of intervention according to their operational requirements.
+\end{newtextblock}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{\textwidth}\centering
+\includegraphics[width=0.95\textwidth]{fig_tpr_vs_k.png}
+\caption{\new{Detection rate (TPR) of each level against the window $k$, thresholds set on all 230 countries.}}
+\end{subfigure}
+\begin{subfigure}{\textwidth}\centering
+\includegraphics[width=0.95\textwidth]{fig_nested_cv_performance.png}
+\caption{\new{TPR (left) and FPR (right) on held-out countries in nested cross-validation, with 95\% bootstrap intervals; dotted lines: prespecified false-alarm rates.}}
+\end{subfigure}
+\caption{\new{Automatic selection and performance of the early warning system.}}
+\label{fig:tprk}
+\end{figure}
+
+Figure~\ref{fig:examples} illustrates the operation of the proposed warning system using Antigua and Barbuda as an example. \new{With the final rule, the Advisory and Watch alerts are issued on days 240 and 254, corresponding to lead times of 105 and 91 days before the country's observed transition to the RED stage on day 345; the risk score of Antigua and Barbuda never exceeds the Warning threshold. For Germany, which reached RED on the same day after its first case, the three alerts are issued on days 149, 233 and 254, that is, 196, 112 and 91 days in advance.}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig9_examples.png}
+\caption{Example of early warning system for country Antigua and Barbuda\new{ (left) and Germany (right). Top: predicted survival curve with the Advisory (blue), Watch (yellow) and Warning (green) alert days and the RED transition (red cross). Bottom: risk score $R(t, 50)$ with the three thresholds (dashed lines); the dotted vertical line marks 30 days before the transition.}}
+\label{fig:examples}
+\end{figure}
+
+\section{Conclusion and discussion}
+Even if the COVID-19 pandemic's worst episodes have been controlled, but the disease is still undergoing complexity worldwide. As a result, managing a global health crisis, highlighting the necessity for timely and effective decision-making remain highlighted issues for every countries and territories. This study aimed to model the duration of reaching the RED risk level, as defined by the COVID-19 Risk Level Dashboard, across \new{230} countries and territories. We started by providing a comprehensive survival dataset that was compiled from multiple open sources. This research contributes novel insights into the dynamics of pandemic escalation by integrating survival analysis techniques with advanced machine learning methods. The results confirms that \new{median age, pandemic start-date, number of vaccinated citizens, democracy group and continent} are the key factors that influence the time for countries to reach critical risk levels. The application of the piece-wise Cox model, which effectively addressed the challenges of time-dependent covariates and effects, revealed that higher vaccination rates delayed the progression to red-level classifications\new{ during the first 18 months after the first reported case, and identified, through its optimal cutting point, two distinct stages of the pandemic}. Building upon the predicted survival curves, we further developed an early warning system that provides timely alerts for countries at elevated risk of transitioning to the RED stage. The proposed dynamic risk score captures recent changes in predicted risk, enabling early detection while balancing warning lead time against false alarms. \new{The three early warning points are found automatically from the data under prespecified false-alarm rates, as is done for clinical early warning scores operated at a fixed specificity \citep{henry2015}, and their performance was estimated on countries not used to find them.} Since the weakness of timely prediction only shows on the events regardless of statistical models, we hypothesize that the defined survival data may inadequately capture the underlying information. This limitation is plausible, since the study models the event as the first instance a country or territory reaches the red level during the pandemic. However, a country or territory might reach the red level several times during the pandemic. Therefore, the first event modeling can leak information. This paper suggested a straightforward initialization approach, but the study should be extended to cover recurrent events. As a result, survival models with recurrent events would be a considerable extension. Additionally, the dataset has missing data at both early and late times, which leads to poor predictions for events of both short and long duration. This problem was thoroughly investigated, and it was determined that the missing data was not caused by the data collecting process but rather did not exist or be captured in reality. \new{Restricting the study period to June 2022 removes most of the late-time missingness, since almost no country reached RED and the covariates were rarely reported afterwards.} Consequently, an extended model with frailties to handle unobserved effects should be also considerable. Furthermore, because the analysis was limited to a particular collection of variables, it might have missed other contextual elements that could be the key of interest and be included in the future dataset, like healthcare infrastructure or COVID-19 variants.
+
+\begin{newtextblock}
+Several limitations of the early warning system should also be noted. First, the cutting point and the penalty of the Cox model were selected once on all countries and then kept fixed in the leave-one-out iterations, so the held-out country took part in their selection; the MissForest imputation, in contrast, was refitted in every iteration. Second, the time-dependent covariates are aggregated over each stage, so the survival curve within a stage uses covariate values observed up to the end of that stage (day 560 for the first stage) rather than only those available at day $t$; a fully prospective system would update these aggregates in real time. Third, with only 68 non-RED countries, the false-alarm rates are estimated with wide confidence intervals, and a few non-RED countries with very high risk scores (Micronesia, Tuvalu, China and the Marshall Islands) limit the most severe alert level: a false-alarm rate of 5\% for the Warning level could not be achieved with a useful detection rate (section~\ref{sec:nestedcv} of the supplementary). Finally, the rule guarantees the false-alarm rate on average over samples; a rule controlling it with high probability \citep{tong2018} would be more conservative.
+\end{newtextblock}
+
+\section*{Data and code availability}
+Data and code used in this study are available at \url{https://github.com/quochieu586/covid_19_cox_2026.git}.
+
+\section*{Acknowledgments}
+We would like to thank Tai Nguyen and Ha Hoang for their contributions to the initial phase of this research. We also thank the Innovation FabLab of Ho Chi Minh City University of Technology (HCMUT) for supporting us with GPU infrastructure during the model implementation process.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\nocite{hale2021,mathieu2020,roser2021,stekhoven2012}
+
+\clearpage
+\section{Supplementary}
+\subsection{Features description}
+Table~\ref{tab:indep} and table~\ref{tab:dep} show the description of time-dependent and time-independent features, respectively.
+
+\begin{table}[H]
+\centering
+\caption{Time-independent features description}
+\label{tab:indep}
+\small
+\begin{adjustbox}{max width=\textwidth}\begin{tabular}{p{2.8cm}p{3.2cm}p{9cm}}
+\toprule
+Variable & Type & Description\\
+\midrule
+Continent & Categorical variable & Continent of location, including: Africa, Asia, Europe, North America, Oceania, South America.\\
+Median age & Numeric variables & Median age of the population.\\
+Population & Numeric variables & Population of countries.\\
+Population density & Numeric variables & Number of people divided by land area, measured in square kilometers, most recent year available.\\
+Group & Categorical variable & Locations are classified into one of four regime types based on their overall score: ''full democracy,'' ''flawed democracy,'' ''hybrid regime,'' or ''authoritarian regime''.\\
+Classification & Categorical variable & The most recent data regarding the economic classification of locations is based on the Gross National Income (GNI) per capita from the preceding calendar year such as ''LOW-INCOME'', ''LOWER-MIDDLE-INCOME'', ''UPPER-MIDDLE-INCOME'' or ''HIGH-INCOME''.\\
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Time-dependent features description}
+\label{tab:dep}
+\small
+\begin{adjustbox}{max width=\textwidth}\begin{tabular}{p{4.5cm}p{3.2cm}p{7.5cm}}
+\toprule
+Variable & Type & Description\\
+\midrule
+Stringency index & Numeric Variables & Denote the Government Response Stringency Index, which is a composite measure based on 9 response indicators such as school closures, workplace closures, and travel bans, and is scaled to a value ranging from 0 to 100 (100 being the strictest response).\\
+Total tests per thousand & Numeric variables & Total tests for COVID-19 per 1,000 people.\\
+People fully vaccinated per hundred & Numeric variables & The total number of people who received all doses prescribed by the initial vaccination protocol (2 doses or more) per 100 people in the total population.\\
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\subsection{Missing value patterns}\label{sec:missing}
+\paragraph{Time-independent variables}
+Figure~\ref{fig:missindep} shows missing data patterns of time-independent variables and figure~\ref{fig:missmap} displays geometry map of those missing values. Out of 232 countries and territories, 159 are completely observed with time-independent variables. The variable group, which stands for countries democracy classification, has the highest number of missing data evidenced by 70 countries and territories without this information. Likewise, there are 15 countries and territories that lack almost all time-independent information, except for the population and the continent. As we observe in figure~\ref{fig:missmap}, this group of countries is mainly territories, dependencies, overseas departments, or very small sovereign states which are very small areas. Examples include Anguilla - a small British overseas territory located in the Caribbean Sea and the Cook Islands - a self-governing island country in free association with New Zealand, located in the South Pacific Ocean.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.45\textwidth]{orig_fig10_missing_indep.png}
+\caption{Missing data patterns of time-independent variables.}
+\label{fig:missindep}
+\end{figure}
+
+\paragraph{Time-dependent variables}
+For time-dependent variables, we are interested in four variables: total test per thousand (\textbf{Total tests}), people vaccinated per hundred (\textbf{People vaccinated}), \textbf{stringency index} and \textbf{new case smoothed}; where \textbf{new case smoothed} is the most important variable that directly indicates the red-region event that we are interested in this work. However, due to the nature of the data collection process, the missing values are not all recorded day-by-day, instead, they are recorded by weeks or months. Therefore, we aggregate the daily data into monthly data, and then we plot the heat map of missing values per month, where the black area represents the missing values, and the gray area is the recorded values. The left column represents the number of countries with common missing data characteristics in the total of 232 countries and territories. We analyze case-by-case the missing pattern for each variable.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{orig_fig11_missing_map.png}
+\caption{Geometry map of missing median age, group \& classification}
+\label{fig:missmap}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{orig_fig12_missing_newcases.png}
+\caption{Missing new case smoothed.}
+\label{fig:missnew}
+\end{figure}
+
+Figure~\ref{fig:missnew} shows the missing pattern of \textbf{new case smoothed} by months. Since all of the individuals were recorded between February 2022 and May 2024, we used this time frame as the observation study period for the later survival analysis. Nine countries without data recorded in any time will be removed in our analysis as \textbf{new case smoothed} is used to determine the event-of-interest which is the red event. There are 3 countries where no new cases have been reported since August 2023, and one country lost this information after May 2023. Figure~\ref{fig:missstr} shows the monthly missingness pattern of the stringency index. Overall, only 177 countries recorded this metric and reported it consistently until the end of 2022. In contrast, 51 countries have no data at all, indicating systematic rather than random missingness. As explained in \citet{roser2021}, the stringency index is derived from nine government response indicators and cannot be computed if any of them are missing. Therefore, the high number of missing countries likely reflects limitations in data infrastructure or reporting capacity. Furthermore, the pandemic was under control in most countries worldwide after 2022 as shown in figure~\ref{fig:redmonth}; as a result, the stringency index was no longer used for recording when governments resumed their regular management responsibilities. Figure~\ref{fig:misstests} shows the missing value pattern for the variable \textbf{total tests per thousand}. For 76 countries, this data is completely unavailable. Among the remaining countries, a random missing pattern is observed. Data collection for this variable was discontinued after June 2022, as discussed by the authors in \citet{mathieu2020}, due to two main reasons: unclear reporting methods between countries and significantly diverged testing and case confirmation between countries. Figure~\ref{fig:missvacc} shows a heat map of missing values for \textbf{people vaccinated per hundred}. All countries began reporting this feature in 2021. In fact, the first non-trial doses were administered in November 2020 in the UK\footnote{\url{https://time.com/5918842/first-covid-19-vaccine-patients/}} and the US\footnote{\url{https://www.teenvogue.com/story/first-covid-vaccine-in-us-goes-to-new-york-city-icu-nurse}}, so the missingness information of vaccination is trivial. Moreover, similar to the \textbf{people vaccinated} variable, \textbf{people vaccinated per hundred} exhibits substantial random missingness throughout the reporting period. Notably, this variable is not tracked in 38 countries within the dataset.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{orig_fig13_missing_stringency.png}
+\caption{Missing stringency index.}
+\label{fig:missstr}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.45\textwidth}\centering
+\includegraphics[width=0.6\textwidth]{orig_fig14a_missing_tests.png}
+\caption{Missing total tests per thousand.}\label{fig:misstests}
+\end{subfigure}
+\begin{subfigure}{0.45\textwidth}\centering
+\includegraphics[width=0.6\textwidth]{orig_fig14b_missing_vacc.png}
+\caption{Missing people vaccinated per hundred.}\label{fig:missvacc}
+\end{subfigure}
+\caption{}
+\end{figure}
+
+\subsection{Two-stage of imputation.}\label{sec:imputation}
+The missing values are imputed by two stages. They are first carefully examined to understand the missing causes, and then they are manually imputed from publicly accessible sources. Second, the machine learning algorithm MissForest continues to automatically impute the remaining missing data from stage 1.
+
+\subsubsection{Time-independent variables}
+The variable group, which characterizes national democracies, is the most absent and most difficult to manually impute among the independent variables. The lack of universal criteria, the complexity of political systems, and intentional obfuscation by some regimes contribute to the difficulty in classifying countries into specific regime types consistently. For example, political regimes often exhibit complex characteristics that do not fit neatly into predefined categories such as ``full democracy, ``flawed democracy,'' ``hybrid regime,'' or ``authoritarian regime''. Number of countries and territories missing democracy variable classified by continent are summarized in table~\ref{tab:missdemo}.
+
+\begin{table}[H]
+\centering
+\caption{A summary of countries and territories that missing democracy data classified by continents.}
+\label{tab:missdemo}
+\begin{adjustbox}{max width=\textwidth}\begin{tabular}{lccc}
+\toprule
+Continent & Missing democracy data & Total countries and territories & Missing percentage\\
+\midrule
+Africa & 7 & 57 & 12.28\%\\
+Asia & 3 & 45 & 6.67\%\\
+Europe & 11 & 51 & 21.57\%\\
+North America & 27 & 41 & 65.85\%\\
+South America & 2 & 14 & 14.29\%\\
+Oceania & 20 & 24 & 83.33\%\\
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+In the first stage, we only able to impute manually the democracy groups for Vietnam and Sudan corresponding to ``authoritarian regime'' from the source \url{https://ourworldindata.org}. The remain missed democracy groups are automatically imputed in the stage 2, and the list of countries and territories corresponding corresponding to the imputed democracy groups are given in table~\ref{tab:autodemo} of the supplementary. While, the other independent variables are all filled manually in the first stage. The list of imputed data corresponding to the supported filling sources are given in tables~\ref{tab:mandemo}, \ref{tab:econ}, \ref{tab:age} and \ref{tab:density}.
+
+\begin{table}[H]
+\centering
+\caption{Manually imputed democracy group}
+\label{tab:mandemo}
+\small
+\begin{adjustbox}{max width=\textwidth}\begin{tabular}{lllll}
+\toprule
+No. & Continent & Location & Imputed value & Filling link\\
+\midrule
+1 & Asia & Vietnam & Authoritarian & \url{https://www.eiu.com/n/global-themes/democracy-index/}\\
+2 & Africa & Sudan & Authoritarian & \url{https://www.eiu.com/n/global-themes/democracy-index/}\\
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Automatically imputed democracy group}
+\label{tab:autodemo}
+\scriptsize
+\begin{adjustbox}{max width=\textwidth}\begin{tabular}{llllllll}
+\toprule
+No. & Continent & Location & Imputed value & No. & Continent & Location & Imputed value\\
+\midrule
+1 & Africa & Saint Helena & Full democracy & 2 & Africa & Mayotte & Full democracy\\
+3 & Africa & Seychelles & Flawed democracy & 4 & Africa & Sao Tome and Principe & Flawed democracy\\
+5 & Africa & Somalia & Flawed democracy & 6 & Africa & Reunion & Hybrid regime\\
+7 & Asia & Maldives & Authoritarian & 8 & Asia & Brunei & Flawed democracy\\
+9 & Europe & Jersey & Flawed democracy & 10 & Europe & Isle of Man & Flawed democracy\\
+11 & Europe & Gibraltar & Full democracy & 12 & Europe & Guernsey & Hybrid regime\\
+13 & Europe & Kosovo & Full democracy & 14 & Europe & Faeroe Islands & Flawed democracy\\
+15 & Europe & Monaco & Flawed democracy & 16 & Europe & San Marino & Authoritarian\\
+17 & Europe & Vatican & Full democracy & 18 & Europe & Andorra & Flawed democracy\\
+19 & Europe & Liechtenstein & Flawed democracy & 20 & North America & Puerto Rico & Flawed democracy\\
+21 & North America & Saint Pierre and Miquelon & Flawed democracy & 22 & North America & Sint Maarten (Dutch part) & Authoritarian\\
+23 & North America & Turks and Caicos Islands & Flawed democracy & 24 & North America & Saint Vincent and the Grenadines & Flawed democracy\\
+25 & North America & Martinique & Full democracy & 26 & North America & Montserrat & Hybrid regime\\
+27 & North America & British Virgin Islands & Full democracy & 28 & North America & Saint Martin (French part) & Flawed democracy\\
+29 & North America & United States Virgin Islands & Flawed democracy & 30 & North America & Saint Lucia & Hybrid regime\\
+31 & North America & Aruba & Hybrid regime & 32 & North America & Cayman Islands & Full democracy\\
+33 & North America & Saint Kitts and Nevis & Full democracy & 34 & North America & Dominica & Flawed democracy\\
+35 & North America & Barbados & Flawed democracy & 36 & North America & Bermuda & Hybrid regime\\
+37 & North America & Belize & Full democracy & 38 & North America & Saint Barthelemy & Flawed democracy\\
+39 & North America & Bahamas & Flawed democracy & 40 & North America & Curacao & Flawed democracy\\
+41 & North America & Grenada & Authoritarian & 42 & North America & Greenland & Full democracy\\
+43 & North America & Bonaire Sint Eustatius and Saba & Flawed democracy & 44 & North America & Antigua and Barbuda & Full democracy\\
+45 & North America & Anguilla & Full democracy & 46 & North America & Guadeloupe & Full democracy\\
+47 & Oceania & Tuvalu & Hybrid regime & 48 & Oceania & Cook Islands & Full democracy\\
+49 & Oceania & Tokelau & Flawed democracy & 50 & Oceania & American Samoa & Authoritarian\\
+51 & Oceania & Vanuatu & Full democracy & 52 & Oceania & Tonga & Flawed democracy\\
+53 & Oceania & Kiribati & Flawed democracy & 54 & Oceania & French Polynesia & Flawed democracy\\
+55 & Oceania & Palau & Flawed democracy & 56 & Oceania & Pitcairn & Authoritarian\\
+57 & Oceania & Micronesia (country) & Flawed democracy & 58 & Oceania & Nauru & Authoritarian\\
+59 & Oceania & Niue & Hybrid regime & 60 & Oceania & New Caledonia & Flawed democracy\\
+61 & Oceania & Northern Mariana Islands & Full democracy & 62 & Oceania & Marshall Islands & Flawed democracy\\
+63 & Oceania & Wallis and Futuna & Full democracy & 64 & Oceania & Guam & Flawed democracy\\
+65 & Oceania & Solomon Islands & Flawed democracy & 66 & Oceania & Samoa & Hybrid regime\\
+67 & South America & Falkland Islands & Full democracy & 68 & South America & French Guiana & Authoritarian\\
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Manually imputed economy classification}
+\label{tab:econ}
+\scriptsize
+\begin{adjustbox}{max width=\textwidth}\begin{tabular}{lllll}
+\toprule
+No. & Continent & Location & Imputed value & Filling link\\
+\midrule
+1 & North America & Anguilla & Lower Middle Income Country & \url{https://www.isopp.org/country-income-levels}\\
+2 & North America & Bonaire Sint Eustatius and Saba & High income Country & \url{https://www.isopp.org/country-income-levels}\\
+3 & Oceania & Cook Islands & High-income Country & \url{https://virtual2020.fip.org/wp-content/uploads/2020/07/Countries-price-level-registration.pdf}\\
+4 & South America & Falkland Islands & Upper Middle Income Country & \url{https://www.isopp.org/country-income-levels}\\
+5 & South America & French Guiana & Low Income Country & \url{https://www.isopp.org/country-income-levels}\\
+6 & North America & Guadeloupe & Low Income Country & \url{https://www.isopp.org/country-income-levels}\\
+7 & Europe & Guernsey & High Income Country & \url{https://www.isopp.org/country-income-levels}\\
+8 & Europe & Jersey & Low Income Country & \url{https://www.isopp.org/country-income-levels}\\
+9 & North America & Martinique & Low Income Country & \url{https://www.isopp.org/country-income-levels}\\
+10 & North America & Montserrat & Low Income Country & \url{https://www.isopp.org/country-income-levels}\\
+11 & Oceania & Niue & Low Income Country & \url{https://www.isopp.org/country-income-levels}\\
+12 & Oceania & Pitcairn & High Income Country & \url{https://virtual2020.fip.org/wp-content/uploads/2020/07/Countries-price-level-registration.pdf}\\
+13 & Africa & Reunion & High Income Country & \url{https://virtual2020.fip.org/wp-content/uploads/2020/07/Countries-price-level-registration.pdf}\\
+14 & North America & Saint Barthelemy & Low Income Country & \url{https://www.isopp.org/country-income-levels}\\
+15 & Africa & Saint Helena & Low Income Country & \url{https://www.isopp.org/country-income-levels}\\
+16 & North America & Saint Pierre and Miquelon & Low Income Country & \url{https://www.isopp.org/country-income-levels}\\
+17 & Oceania & Tokelau & Low Income Country & \url{https://www.isopp.org/country-income-levels}\\
+18 & Europe & Vatican & Low Income Country & \url{https://www.isopp.org/country-income-levels}\\
+19 & Oceania & Wallis and Futuna & Low Income Country & \url{https://www.isopp.org/country-income-levels}\\
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Manually Imputed Median Age}
+\label{tab:age}
+\scriptsize
+\begin{adjustbox}{max width=\textwidth}\begin{tabular}{lllll}
+\toprule
+No. & Continent & Location & Imputed value & Filling link\\
+\midrule
+1 & Africa & Saint Helena & 51.5 & \url{https://database.earth/population/median-age}\\
+2 & Europe & Kosovo & 30.9 & \url{https://database.earth/population/median-age}\\
+3 & Europe & Jersey & 39.9 & \url{https://database.earth/population/median-age}\\
+4 & Europe & Isle of Man & 45.4 & \url{https://database.earth/population/median-age}\\
+5 & Europe & Monaco & 54.4 & \url{https://database.earth/population/median-age}\\
+6 & Europe & Gibraltar & 41.9 & \url{https://database.earth/population/median-age}\\
+7 & Europe & Guernsey & 39.3 & \url{https://database.earth/population/median-age}\\
+8 & Europe & Faeroe Islands & 37.8 & \url{https://database.earth/population/median-age}\\
+9 & Europe & Liechtenstein & 43.9 & \url{https://database.earth/population/median-age}\\
+10 & Europe & San Marino & 46.7 & \url{https://database.earth/population/median-age}\\
+11 & Europe & Vatican & 57.6 & \url{https://ourworldindata.org/grapher/median-age?tab=table&time=2021..latest}\\
+12 & Europe & Andorra & 42.9 & \url{https://database.earth/population/median-age}\\
+13 & North America & Montserrat & 43.2 & \url{https://database.earth/population/median-age}\\
+14 & North America & Saint Pierre and Miquelon & 44.1 & \url{https://database.earth/population/median-age}\\
+15 & North America & Sint Maarten (Dutch part) & 47.0 & \url{https://database.earth/population/median-age}\\
+16 & North America & Turks and Caicos Islands & 37.7 & \url{https://database.earth/population/median-age}\\
+17 & North America & British Virgin Islands & 38.6 & \url{https://database.earth/population/median-age}\\
+18 & North America & Anguilla & 37.2 & \url{https://database.earth/population/median-age}\\
+19 & North America & Saint Martin (French part) & 38.5 & \url{https://database.earth/population/median-age}\\
+20 & North America & Greenland & 34.1 & \url{https://database.earth/population/median-age}\\
+21 & North America & Bonaire Sint Eustatius and Saba & 39.6 & \url{https://database.earth/population/median-age}\\
+22 & North America & Saint Barthelemy & 39.1 & \url{https://database.earth/population/median-age}\\
+23 & North America & Bermuda & 45.3 & \url{https://database.earth/population/median-age}\\
+24 & North America & Saint Kitts and Nevis & 34.3 & \url{https://database.earth/population/median-age}\\
+25 & North America & Dominica & 31.9 & \url{https://database.earth/population/median-age}\\
+26 & North America & Cayman Islands & 37.6 & \url{https://database.earth/population/median-age}\\
+27 & Oceania & Pitcairn & 38.9 & \url{https://worldpopulationreview.com/us-cities/pitcairn-pa-population}\\
+28 & Oceania & Palau & 35.7 & \url{https://database.earth/population/median-age}\\
+29 & Oceania & Niue & 35.9 & \url{https://database.earth/population/median-age}\\
+30 & Oceania & Cook Islands & 33.2 & \url{https://database.earth/population/median-age}\\
+31 & Oceania & Northern Mariana Islands & 38.5 & \url{https://database.earth/population/median-age}\\
+32 & Oceania & Marshall Islands & 25.11 & \url{https://database.earth/population/median-age}\\
+33 & Oceania & Tokelau & 26.6 & \url{https://database.earth/population/median-age}\\
+34 & Oceania & Tuvalu & 25.0 & \url{https://database.earth/population/median-age}\\
+35 & Oceania & American Samoa & 29.7 & \url{https://database.earth/population/median-age}\\
+36 & Oceania & Nauru & 20.2 & \url{https://database.earth/population/median-age}\\
+37 & Oceania & Wallis and Futuna & 36.2 & \url{https://database.earth/population/median-age}\\
+38 & South America & Falkland Islands & 39.8 & \url{https://database.earth/population/median-age}\\
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Manually imputed population density}
+\label{tab:density}
+\scriptsize
+\begin{adjustbox}{max width=\textwidth}\begin{tabular}{lllll}
+\toprule
+No. & Continent & Location & Imputed value & Filling link\\
+\midrule
+1 & Africa & Mayotte & 895.9867 & \url{https://database.earth/population/density}\\
+2 & Africa & Reunion & 392.7184 & \url{https://database.earth/population/density}\\
+3 & Africa & Saint Helena & 13.6244 & \url{https://database.earth/population/density}\\
+4 & Africa & South Sudan & 19.6555 & \url{https://database.earth/population/density}\\
+5 & Asia & Syria & 119.5 & \url{https://www.worlddata.info/europe/index.php}\\
+6 & Europe & Guernsey & 992.875 & \url{https://database.earth/population/density}\\
+7 & Europe & Jersey & 963.8147 & \url{https://database.earth/population/density}\\
+8 & Europe & Vatican & 1736.0 & \url{https://www.worlddata.info/europe/index.php}\\
+9 & North America & Anguilla & 180.6761 & \url{https://database.earth/population/density}\\
+10 & North America & Bonaire Sint Eustatius and Saba & 82.7683 & \url{https://database.earth/population/density}\\
+11 & North America & Saint Barthelemy & 499.7273 & \url{https://database.earth/population/density}\\
+12 & North America & Guadeloupe & 243.1443 & \url{https://database.earth/population/density}\\
+13 & North America & Montserrat & 42.5874 & \url{https://database.earth/population/density}\\
+14 & North America & Martinique & 346.208 & \url{https://database.earth/population/density}\\
+15 & North America & Saint Pierre and Miquelon & 25.3913 & \url{https://database.earth/population/density}\\
+16 & South America & Falkland Islands & 0.3115 & \url{https://database.earth/population/density}\\
+17 & South America & French Guiana & 3.7975 & \url{https://database.earth/population/density}\\
+18 & Oceania & Cook Islands & 71.0146 & \url{https://database.earth/population/density}\\
+19 & Oceania & Niue & 7.4423 & \url{https://database.earth/population/density}\\
+20 & Oceania & Pitcairn & 0.959 & \url{https://www.worlddata.info/europe/index.php}\\
+21 & Oceania & Tokelau & 157.7083 & \url{https://database.earth/population/density}\\
+22 & Oceania & Wallis and Futuna & 82.1536 & \url{https://database.earth/population/density}\\
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\subsubsection{Time-dependent variables}
+First, we focus on confirmed missing data about \textbf{new case smoothed}. We are interested in two kinds of outlier countries: those that have not had any data (9 countries) and those that record first case very late, from 2021. Because the Covid-19 pandemic outbreaks severely from the late of 2019 to whole 2020, then those that have recorded first case only after 2021 may indicate the non-reliability of data. The data confirmation is given in table~\ref{tab:outlier}. Then, we update information for \textbf{stringency index} from data source \citet{hale2021} to complete our data. For the rest of the data, we can not found other publicly accessible resource to fill. Hence, the first stage of filling and confirming of data end here.
+
+The second stage is using machine learning tool to fill the values remained in the first stage with MissForest algorithm (\citet{stekhoven2012}). MissForest is an imputation algorithm that used Random Forest techniques to fill missing value. Compared to other imputation techniques, MissForest has strength that can fill missing value across variables, with different data type. It is obtained high performance by iteratively using the non-missing as training data for updating the missing values.
+
+\begin{table}[H]
+\centering
+\caption{A summary of countries that have outlier on new case smoothed data.}
+\label{tab:outlier}
+\small
+\begin{adjustbox}{max width=\textwidth}\begin{tabular}{p{3cm}p{4.5cm}p{7cm}}
+\toprule
+countries & Outlier type & Verifying result\\
+\midrule
+England & Missing new case smoothed & \multirow{4}{7cm}{- They are subnationals of UK, hence all of their new case are included in single country UK. Source: OWID References}\\
+Northern Ireland & Missing new case smoothed & \\
+Scotland & Missing new case smoothed & \\
+Wales & Missing new case smoothed & \\
+Hong Kong & Missing new case smoothed & \multirow{3}{7cm}{- They are subnationals of China, hence all of their new case are included in single country China.}\\
+Macao & Missing new case smoothed & \\
+Taiwan & Missing new case smoothed & \\
+Northern Cyprus & Missing new case smoothed & Subnational of Turkey. Source: OWID References\\
+Western Sahara & Missing new case smoothed & Other sources also indicate the few number of recorded value. Source 1: worldometers/coronavirus Source 2: reuters/covid-tracker Source 3: jhu-coronavirus\\
+Kyrgyzstan & First case in 27/6/2021 & First case are recorded in March 2020, not until June 2021 as OWID source. Source: worldometers/coronavirus\\
+Palau & First case in 22/8/2021 & Source worldometers/coronavirus verified\\
+American Samoa & First case in 19/9/2021 & First case is recorded in November 2020, but no count as official case. First official case are in September 2021.\\
+Papua New Guinea & First case in 31/10/2021 & Source worldometers/coronavirus verified\\
+Kiribati & First case in 12/1/2022 & Source worldometers/coronavirus verified\\
+Cook Islands & First case in 13/2/2022 & Source worldometers/coronavirus verified\\
+Niue & First case in 13/3/2022 & Source worldometers/coronavirus verified\\
+Micronesia & First case in 3/4/2022 & Source worldometers/coronavirus verified\\
+Tonga & First case in 24/4/2022 & Source worldometers/coronavirus verified\\
+Tuvalu & First case in 22/5/2022 & Source worldometers/coronavirus verified\\
+Pitcairn & First case in 5/7/2022 & Source wiki/COVID 19 verified\\
+Saint Helena & First case in 14/8/2022 & Source worldometers/coronavirus verified\\
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\begin{newtextblock}
+\subsubsection{Imputation in the early warning system}\label{sec:ewimputation}
+For the regression analysis of section 5.1, the second-stage imputation is applied once to the whole dataset, as described above. For the early warning system of section 5.2, the second stage was instead refitted in every leave-one-out iteration: MissForest is trained on the 229 training countries and the trained forests are then used to fill the missing values of the held-out country, without refitting on it. The first stage, which only uses external sources, is shared by all iterations. Each row (country-day) of the held-out country is imputed from the other variables of the same row by the trained forests. Because the transform step of the missingpy implementation refits on the data it receives, MissForest was re-implemented with the same algorithm and default parameters (100 trees, at most 10 iterations, stopping when the difference between iterations increases) with separate fit and transform steps. With this in-fold imputation, the LOOCV C-index was 0.813 and the Brier score at the end of follow-up was 0.364.
+\end{newtextblock}
+
+\subsection{Data descriptive}
+\begin{table}[H]
+\centering
+\caption{Data summary\new{ (study period January 2020 -- June 2022). Continuous variables: mean (95\% confidence interval). Period rows: number of countries at risk at the start of each quarter of the follow-up time, split into those that did not (No) and did (Yes) reach RED within the period.}}
+\label{tab:summary}
+\begin{newtextblock}
+\small
+\begin{adjustbox}{max width=\textwidth}\begin{tabular}{lccc}
+\toprule
+ & \multicolumn{3}{c}{Red region (EVENT)}\\
+Dataset & No (68) & Yes (162) & ALL (230)\\
+\midrule
+Authoritarian & 39 & 26 & 65 \\
+Hybrid regime & 20 & 22 & 42 \\
+Flawed democracy & 9 & 73 & 82 \\
+Full democracy & 0 & 41 & 41 \\
+Low income & 26 & 10 & 36 \\
+Lower-middle income & 33 & 21 & 54 \\
+Upper-middle income & 8 & 48 & 56 \\
+High income & 1 & 83 & 84 \\
+Period 1 ($<$ 227 days) & 188 & 42 & 230 \\
+Period 2 (227--454 days) & 121 & 65 & 186 \\
+Period 3 (454--680 days) & 78 & 43 & 121 \\
+Period 4 ($>$ 680 days) & 65 & 12 & 77 \\
+Median age & 21.69 (20.60 -- 22.77) & 35.72 (34.56 -- 36.88) & 31.57 (30.36 -- 32.78) \\
+Population density & 123.51 (79.11 -- 167.90) & 412.23 (126.85 -- 697.61) & 322.86 (124.72 -- 521.00) \\
+Duration & 817.24 (783.75 -- 850.72) & 354.95 (325.24 -- 384.66) & 491.63 (455.84 -- 527.41) \\
+Stringency index: period 1 & 59.92 (59.54 -- 60.30) & 58.86 (58.61 -- 59.11) & 59.19 (58.98 -- 59.40) \\
+Stringency index: period 2 & 48.37 (48.06 -- 48.67) & 55.09 (54.85 -- 55.32) & 51.94 (51.75 -- 52.14) \\
+Stringency index: period 3 & 46.06 (45.75 -- 46.36) & 54.91 (54.50 -- 55.32) & 48.81 (48.56 -- 49.06) \\
+Stringency index: period 4 & 34.92 (34.59 -- 35.25) & 52.49 (51.33 -- 53.66) & 35.85 (35.52 -- 36.17) \\
+Total tests: period 1 & 36.91 (34.35 -- 39.47) & 114.78 (112.36 -- 117.19) & 90.50 (88.62 -- 92.37) \\
+Total tests: period 2 & 106.31 (100.89 -- 111.72) & 296.97 (292.38 -- 301.56) & 207.72 (204.05 -- 211.39) \\
+Total tests: period 3 & 174.15 (167.20 -- 181.10) & 584.52 (573.89 -- 595.15) & 301.89 (295.55 -- 308.24) \\
+Total tests: period 4 & 258.40 (244.99 -- 271.81) & 746.77 (698.50 -- 795.04) & 284.17 (271.06 -- 297.28) \\
+People vaccinated: period 1 & 0.81 (0.73 -- 0.88) & 1.95 (1.87 -- 2.02) & 1.59 (1.53 -- 1.65) \\
+People vaccinated: period 2 & 1.13 (1.06 -- 1.19) & 3.27 (3.16 -- 3.38) & 2.27 (2.20 -- 2.33) \\
+People vaccinated: period 3 & 9.34 (9.11 -- 9.56) & 28.90 (28.35 -- 29.45) & 15.43 (15.17 -- 15.69) \\
+People vaccinated: period 4 & 25.92 (25.49 -- 26.35) & 66.04 (64.86 -- 67.22) & 28.04 (27.60 -- 28.48) \\
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{newtextblock}
+\end{table}
+
+\begin{newtextblock}
+\subsection{Nested cross-validation of the early warning system}\label{sec:nestedcv}
+Table~\ref{tab:folds} gives the window $k$ selected in each outer fold of the nested cross-validation and the detection and false-alarm rates of the Warning level on the held-out countries of that fold. The selected window varies between folds (from 29 to 50 days with $L = 30$, from 7 to 50 days with $L = 15$) because the detection rate is almost flat in $k$ (Figure~\ref{fig:tprk}a); the corresponding performances are similar. As a reference, we also evaluated a false-alarm rate of 5\% for the Warning level ($L = 30$). With 68 non-RED countries, this rate places the threshold at the third highest non-RED score (0.963 for $k = 50$), above the highest score of any RED country (0.852): four non-RED countries have very high scores, Micronesia (0.996) and Tuvalu (0.996), which were followed for only 41 to 69 days, China (0.963) and the Marshall Islands (0.900). The Warning level then detected only 2.5\% (0.6--5.0\%) of the transitions in nested cross-validation, with a false-alarm rate of 7.4\% (1.5--14.3\%), while the Advisory and Watch levels were unchanged. A false-alarm rate of 10\% was therefore used for the Warning level.
+
+\begin{table}[H]
+\centering
+\caption{Window selected in each outer fold and Warning level on the held-out countries of the fold (46 countries per fold: 32--33 RED, 13--14 non-RED).}
+\label{tab:folds}
+\small
+\begin{adjustbox}{max width=\textwidth}\begin{tabular}{ccccc}
+\toprule
+Outer fold & $L = 30$: $k$ & $L = 30$: Warning TPR / FPR (\%) & $L = 15$: $k$ & $L = 15$: Warning TPR / FPR (\%)\\
+\midrule
+1 & 50 & 18.2 / 15.4 & 50 & 24.2 / 15.4\\
+2 & 50 & 12.1 / 0.0 & 50 & 12.1 / 0.0\\
+3 & 43 & 3.1 / 0.0 & 7 & 9.4 / 0.0\\
+4 & 29 & 31.3 / 28.6 & 8 & 37.5 / 28.6\\
+5 & 29 & 3.1 / 0.0 & 7 & 12.5 / 0.0\\
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\subsection{Computation time}
+Table~\ref{tab:time} reports the computation time of the prediction part of the study on a machine with 4 virtual CPUs (Intel Xeon, 2.10 GHz) and 16 GB of memory. Almost all of the time is spent in the leave-one-out computation of the survival curves, and 98\% of each iteration is spent refitting MissForest; the automatic selection of the warning points takes about 2 seconds because it reuses these curves.
+
+\begin{table}[H]
+\centering
+\caption{Computation time of the prediction part.}
+\label{tab:time}
+\small
+\begin{adjustbox}{max width=\textwidth}\begin{tabular}{p{7.5cm}p{3.5cm}p{3.8cm}}
+\toprule
+Part & Per fold & Total\\
+\midrule
+1. Survival curves, LOOCV with 230 folds & 65.7 $\pm$ 14.1 s (31--111 s)\textsuperscript{a} & 4.32 h\textsuperscript{b}\\
+\quad of which MissForest (fit on 229 countries, impute the held-out one) & 69.0 s (98\%)\textsuperscript{c} & \\
+\quad of which Cox fit and prediction & 1.48 s\textsuperscript{c} & \\
+2. Warning points, $L = 30$ days (nested CV, bootstrap, final rule) & about 87 ms per outer fold & 1.89 s\\
+2. Warning points, $L = 15$ days (nested CV, bootstrap, final rule) & about 69 ms per outer fold & 1.67 s\\
+\bottomrule
+\end{tabular}\end{adjustbox}
+
+\vspace{1ex}\footnotesize\raggedright
+\textsuperscript{a} Folds 9--230, run alone on the 4 CPUs; the first 8 folds shared the CPUs with another job (123.5 $\pm$ 23.1 s per fold).
+\textsuperscript{b} Wall-clock time of all 230 folds as run; about 4.19 h if all folds had run alone on the 4 CPUs.
+\textsuperscript{c} Measured on 5 re-run folds, which reproduced the original curves exactly.
+\end{table}
+\end{newtextblock}
+
+\end{document}

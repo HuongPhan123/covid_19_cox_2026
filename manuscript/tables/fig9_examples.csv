@@ -1,0 +1,7 @@
+country,level,alert_day,lead_time
+Antigua and Barbuda,Advisory,240.0,105.0
+Antigua and Barbuda,Watch,254.0,91.0
+Antigua and Barbuda,Warning,,
+Germany,Advisory,149.0,196.0
+Germany,Watch,233.0,112.0
+Germany,Warning,254.0,91.0

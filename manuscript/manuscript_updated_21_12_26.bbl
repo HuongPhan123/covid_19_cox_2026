@@ -1,0 +1,273 @@
+\begin{thebibliography}{36}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Aburto et~al.(2022)Aburto, Sch{\"o}ley, Kashnitsky, Zhang, Rahal,
+  Missov, Mills, Dowd, and Kashyap]{aburto2022}
+J.~M. Aburto, J.~Sch{\"o}ley, I.~Kashnitsky, L.~Zhang, C.~Rahal, T.~I. Missov,
+  M.~C. Mills, J.~B. Dowd, and R.~Kashyap.
+\newblock Quantifying impacts of the covid-19 pandemic through life-expectancy
+  losses: a population-level study of 29 countries.
+\newblock \emph{International journal of epidemiology}, 51\penalty0
+  (1):\penalty0 63--74, 2022.
+
+\bibitem[Anteneh and Asfaw(2025)]{anteneh2025}
+A.~B. Anteneh and Z.~G. Asfaw.
+\newblock Time to recovery of covid-19 patients and its predictors: a
+  retrospective cohort study in hucsh, sidama, ethiopia.
+\newblock \emph{BMC Public Health}, 25\penalty0 (1):\penalty0 74, 2025.
+
+\bibitem[Ata and S{\"o}zer(2007)]{ata2007}
+N.~Ata and M.~T. S{\"o}zer.
+\newblock Cox regression models with nonproportional hazards applied to lung
+  cancer survival data.
+\newblock \emph{Hacettepe Journal of Mathematics and Statistics}, 36\penalty0
+  (2):\penalty0 157--167, 2007.
+
+\bibitem[Austin et~al.(2022)Austin, Fang, and Lee]{austin2022}
+P.~C. Austin, J.~Fang, and D.~S. Lee.
+\newblock Using fractional polynomials and restricted cubic splines to model
+  non-proportional hazards or time-varying covariate effects in the cox
+  regression model.
+\newblock \emph{Statistics in medicine}, 41\penalty0 (3):\penalty0 612--624,
+  2022.
+
+\bibitem[Bellera et~al.(2010)Bellera, MacGrogan, Debled, De~Lara, Brouste, and
+  Mathoulin-P{\'e}lissier]{bellera2010}
+C.~A. Bellera, G.~MacGrogan, M.~Debled, C.~T. De~Lara, V.~Brouste, and
+  S.~Mathoulin-P{\'e}lissier.
+\newblock Variables with time-varying effects and the cox model: some
+  statistical concepts illustrated with a prognostic factor study in breast
+  cancer.
+\newblock \emph{BMC medical research methodology}, 10:\penalty0 1--12, 2010.
+
+\bibitem[Bieszk-Stolorz and Markowicz(2022)]{bieszk2022}
+B.~Bieszk-Stolorz and I.~Markowicz.
+\newblock The impact of the covid-19 pandemic on the situation of the
+  unemployed in poland. a study using survival analysis methods.
+\newblock \emph{Sustainability}, 14\penalty0 (19):\penalty0 12677, 2022.
+
+\bibitem[Chaudhry et~al.(2020)Chaudhry, Dranitsaris, Mubashir, Bartoszko, and
+  Riazi]{chaudhry2020}
+R.~Chaudhry, G.~Dranitsaris, T.~Mubashir, J.~Bartoszko, and S.~Riazi.
+\newblock A country level analysis measuring the impact of government actions,
+  country preparedness and socioeconomic factors on covid-19 mortality and
+  related health outcomes.
+\newblock \emph{EClinicalMedicine}, 25, 2020.
+
+\bibitem[{Economist Intelligence Unit}(2024)]{eiu2024}
+{Economist Intelligence Unit}.
+\newblock Democracy index 2023.
+\newblock \url{https://www.eiu.com/n/campaigns/democracy-index-2023/}, 2024.
+\newblock Accessed: 2025-02-25.
+
+\bibitem[Efron and Tibshirani(1993)]{efron1993}
+B.~Efron and R.~J. Tibshirani.
+\newblock \emph{An Introduction to the Bootstrap}.
+\newblock Chapman \& Hall, New York, 1993.
+
+\bibitem[Greener(2021)]{greener2021}
+I.~Greener.
+\newblock Comparing country risk and response to covid-19 in the first 6 months
+  across 25 organisation for economic co-operation and development countries
+  using qualitative comparative analysis.
+\newblock \emph{Journal of International and Comparative Social Policy},
+  37\penalty0 (3):\penalty0 211--225, 2021.
+
+\bibitem[Hale et~al.(2021)Hale, Angrist, Goldszmidt, Kira, Petherick, Phillips,
+  Webster, Cameron-Blake, Hallas, Majumdar, et~al.]{hale2021}
+T.~Hale, N.~Angrist, R.~Goldszmidt, B.~Kira, A.~Petherick, T.~Phillips,
+  S.~Webster, E.~Cameron-Blake, L.~Hallas, S.~Majumdar, et~al.
+\newblock A global panel database of pandemic policies (oxford covid-19
+  government response tracker).
+\newblock \emph{Nature human behaviour}, 5\penalty0 (4):\penalty0 529--538,
+  2021.
+
+\bibitem[Harrell et~al.(2001)]{harrell2001}
+F.~E. Harrell et~al.
+\newblock \emph{Regression modeling strategies: with applications to linear
+  models, logistic regression, and survival analysis}, volume 608.
+\newblock Springer, 2001.
+
+\bibitem[{Harvard Global Health Institute and Edmond J. Safra Center for
+  Ethics}(2020)]{harvard2020}
+{Harvard Global Health Institute and Edmond J. Safra Center for Ethics}.
+\newblock Key metrics for covid suppression: A framework for policy makers and
+  the public.
+\newblock Technical report, Harvard University, 2020.
+\newblock URL
+  \url{https://globalepidemics.org/key-metrics-for-covid-suppression}.
+\newblock Accessed: 2025-06-11.
+
+\bibitem[Henry et~al.(2015)Henry, Hager, Pronovost, and Saria]{henry2015}
+K.~E. Henry, D.~N. Hager, P.~J. Pronovost, and S.~Saria.
+\newblock A targeted real-time early warning score ({TREWScore}) for septic
+  shock.
+\newblock \emph{Science Translational Medicine}, 7\penalty0 (299):\penalty0
+  299ra122, 2015.
+
+\bibitem[Kaso et~al.(2022)Kaso, Agero, Hurissa, Kaso, Ewune, Hareru, and
+  Hailu]{kaso2022}
+A.~W. Kaso, G.~Agero, Z.~Hurissa, T.~Kaso, H.~A. Ewune, H.~E. Hareru, and
+  A.~Hailu.
+\newblock Survival analysis of covid-19 patients in ethiopia: a hospital-based
+  study.
+\newblock \emph{PLoS One}, 17\penalty0 (5):\penalty0 e0268280, 2022.
+
+\bibitem[Koutsellis and Nikas(2020)]{koutsellis2020}
+T.~Koutsellis and A.~Nikas.
+\newblock A predictive model and country risk assessment for covid-19: an
+  application of the limited failure population concept.
+\newblock \emph{Chaos, Solitons \& Fractals}, 140:\penalty0 110240, 2020.
+
+\bibitem[Lei et~al.(2018)Lei, G'Sell, Rinaldo, Tibshirani, and
+  Wasserman]{lei2018}
+J.~Lei, M.~G'Sell, A.~Rinaldo, R.~J. Tibshirani, and L.~Wasserman.
+\newblock Distribution-free predictive inference for regression.
+\newblock \emph{Journal of the American Statistical Association}, 113\penalty0
+  (523):\penalty0 1094--1111, 2018.
+
+\bibitem[Leurcharusmee et~al.(2022)Leurcharusmee, Maneejuk, Yamaka,
+  Thaiprasert, and Tuntichiranon]{leurcharusmee2022}
+S.~Leurcharusmee, P.~Maneejuk, W.~Yamaka, N.~Thaiprasert, and N.~Tuntichiranon.
+\newblock Survival analysis of thai micro and small enterprises during the
+  covid-19 pandemic.
+\newblock \emph{Journal of Business Economics and Management}, 23\penalty0
+  (5):\penalty0 1211--1233, 2022.
+
+\bibitem[Lu et~al.(2022)Lu, Yu, Liu, Suo, Tang, Hu, Shi, and Hu]{lu2022}
+W.~Lu, S.~Yu, H.~Liu, L.~Suo, K.~Tang, J.~Hu, Y.~Shi, and K.~Hu.
+\newblock Survival analysis and risk factors in covid-19 patients.
+\newblock \emph{Disaster Medicine and Public Health Preparedness}, 16\penalty0
+  (5):\penalty0 1916--1921, 2022.
+
+\bibitem[Marconi et~al.(2021)Marconi, Ramanan, de~Bono, Kartman, Krishnan,
+  Liao, Piruzeli, Goldman, Alatorre-Alexander, de~Cassia~Pellegrini,
+  et~al.]{marconi2021}
+V.~C. Marconi, A.~V. Ramanan, S.~de~Bono, C.~E. Kartman, V.~Krishnan, R.~Liao,
+  M.~L.~B. Piruzeli, J.~D. Goldman, J.~Alatorre-Alexander,
+  R.~de~Cassia~Pellegrini, et~al.
+\newblock Efficacy and safety of baricitinib for the treatment of hospitalised
+  adults with covid-19 (cov-barrier): a randomised, double-blind,
+  parallel-group, placebo-controlled phase 3 trial.
+\newblock \emph{The lancet Respiratory medicine}, 9\penalty0 (12):\penalty0
+  1407--1418, 2021.
+
+\bibitem[Mathieu et~al.(2020)Mathieu, Ritchie, Rod{\'e}s-Guirao, Appel,
+  Gavrilov, Giattino, Hasell, Macdonald, Dattani, Beltekian, Ortiz-Ospina, and
+  Roser]{mathieu2020}
+E.~Mathieu, H.~Ritchie, L.~Rod{\'e}s-Guirao, C.~Appel, D.~Gavrilov,
+  C.~Giattino, J.~Hasell, B.~Macdonald, S.~Dattani, D.~Beltekian,
+  E.~Ortiz-Ospina, and M.~Roser.
+\newblock Data page: Total covid-19 tests.
+\newblock
+  \url{https://ourworldindata.org/grapher/full-list-total-tests-for-covid-19},
+  2020.
+\newblock Part of the publication: ``COVID-19 Pandemic''. Data adapted from
+  official sources by Our World in Data. Online resource.
+
+\bibitem[Mitrev et~al.(2021)Mitrev, Banerjee, and Van~Helmond]{mitrev2021}
+L.~Mitrev, A.~Banerjee, and N.~Van~Helmond.
+\newblock A predictive model and country risk assessment for covid-19: An
+  application of the limited failure population concept.
+\newblock \emph{Cureus}, 13\penalty0 (10), 2021.
+
+\bibitem[Roser(2021)]{roser2021}
+M.~Roser.
+\newblock What is the covid-19 stringency index?
+\newblock Our World in Data,
+  \url{https://ourworldindata.org/metrics-explained-covid19-stringency-index},
+  2021.
+
+\bibitem[Salinas-Escudero et~al.(2020)Salinas-Escudero, Carrillo-Vega,
+  Granados-Garc{\'\i}a, Mart{\'\i}nez-Valverde, Toledano-Toledano, and
+  Gardu{\~n}o-Espinosa]{salinas2020}
+G.~Salinas-Escudero, M.~F. Carrillo-Vega, V.~Granados-Garc{\'\i}a,
+  S.~Mart{\'\i}nez-Valverde, F.~Toledano-Toledano, and J.~Gardu{\~n}o-Espinosa.
+\newblock A survival analysis of covid-19 in the mexican population.
+\newblock \emph{BMC public health}, 20:\penalty0 1--8, 2020.
+
+\bibitem[Statsenko et~al.(2021)Statsenko, Al~Zahmi, Habuza, Gorkom, and
+  Zaki]{statsenko2021}
+Y.~Statsenko, F.~Al~Zahmi, T.~Habuza, K.~N.-V. Gorkom, and N.~Zaki.
+\newblock Prediction of covid-19 severity using laboratory findings on
+  admission: informative values, thresholds, ml model performance.
+\newblock \emph{BMJ open}, 11\penalty0 (2):\penalty0 e044500, 2021.
+
+\bibitem[Stekhoven and B{\"u}hlmann(2012)]{stekhoven2012}
+D.~J. Stekhoven and P.~B{\"u}hlmann.
+\newblock Missforest---non-parametric missing value imputation for mixed-type
+  data.
+\newblock \emph{Bioinformatics}, 28\penalty0 (1):\penalty0 112--118, 2012.
+
+\bibitem[Sujath et~al.(2020)Sujath, Chatterjee, and Hassanien]{sujath2020}
+R.~Sujath, J.~M. Chatterjee, and A.~E. Hassanien.
+\newblock A machine learning forecasting model for covid-19 pandemic in india.
+\newblock \emph{Stochastic Environmental Research and Risk Assessment},
+  34:\penalty0 959--972, 2020.
+
+\bibitem[Thai et~al.(2020)Thai, Son, Van, Minh, Hung, Van~Toan, Hoat, Luong,
+  Khue, Khoa, et~al.]{thai2020}
+P.~Q. Thai, D.~T. Son, H.~T.~H. Van, L.~N. Minh, L.~X. Hung, N.~Van~Toan, L.~N.
+  Hoat, D.~H. Luong, L.~N. Khue, N.~T. Khoa, et~al.
+\newblock Factors associated with the duration of hospitalisation among
+  covid-19 patients in vietnam: A survival analysis.
+\newblock \emph{Epidemiology \& Infection}, 148:\penalty0 e114, 2020.
+
+\bibitem[Therneau(1997)]{therneau1997}
+T.~M. Therneau.
+\newblock Extending the cox model.
+\newblock In \emph{Proceedings of the first Seattle symposium in biostatistics:
+  survival analysis}, pages 51--84. Springer, 1997.
+
+\bibitem[Tong et~al.(2018)Tong, Feng, and Li]{tong2018}
+X.~Tong, Y.~Feng, and J.~J. Li.
+\newblock Neyman-{P}earson classification algorithms and {NP} receiver
+  operating characteristics.
+\newblock \emph{Science Advances}, 4\penalty0 (2):\penalty0 eaao1659, 2018.
+
+\bibitem[Varma and Simon(2006)]{varma2006}
+S.~Varma and R.~Simon.
+\newblock Bias in error estimation when using cross-validation for model
+  selection.
+\newblock \emph{BMC Bioinformatics}, 7:\penalty0 91, 2006.
+
+\bibitem[Vovk et~al.(2005)Vovk, Gammerman, and Shafer]{vovk2005}
+V.~Vovk, A.~Gammerman, and G.~Shafer.
+\newblock \emph{Algorithmic Learning in a Random World}.
+\newblock Springer, New York, 2005.
+
+\bibitem[{World Bank}(2021)]{worldbank2021}
+{World Bank}.
+\newblock A country classification based on income.
+\newblock
+  \url{https://datahelpdesk.worldbank.org/knowledgebase/articles/906519}, 2021.
+\newblock Accessed: 2025-02-25.
+
+\bibitem[{World Health Organization}(2020)]{who2020}
+{World Health Organization}.
+\newblock Who director-general's opening remarks at the media briefing on
+  covid-19 - 11 march 2020.
+\newblock
+  \url{https://www.who.int/director-general/speeches/detail/who-director-general-s-opening-remarks-at-the-media-briefing-on-covid-19---11-march-2020},
+  2020.
+\newblock Accessed: 2025-02-25.
+
+\bibitem[{World Health Organization}(2025)]{who2025}
+{World Health Organization}.
+\newblock Who covid-19 dashboard.
+\newblock \url{https://data.who.int/dashboards/covid19/cases}, 2025.
+\newblock Accessed: 2025-02-25.
+
+\bibitem[Zhang et~al.(2018)Zhang, Reinikainen, Adeleke, Pieterse, and
+  Groothuis-Oudshoorn]{zhang2018}
+Z.~Zhang, J.~Reinikainen, K.~A. Adeleke, M.~E. Pieterse, and C.~G.
+  Groothuis-Oudshoorn.
+\newblock Time-varying covariates and coefficients in cox regression models.
+\newblock \emph{Annals of translational medicine}, 6\penalty0 (7):\penalty0
+  121, 2018.
+
+\end{thebibliography}

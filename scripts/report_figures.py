@@ -17,8 +17,17 @@ plt.rcParams.update({"font.size": 10, "axes.spines.top": False, "axes.spines.rig
                      "xtick.color": MUTED, "ytick.color": MUTED, "axes.labelcolor": INK})
 TS = os.path.join(ROOT, "results", "early_warning", "threshold_selection")
 
+MANUSCRIPT_FIGS = os.path.join(ROOT, "manuscript", "figures")
+
 def save(fig, name):
-    fig.savefig(os.path.join(OUT, name), dpi=200, bbox_inches="tight"); plt.close(fig)
+    fig.savefig(os.path.join(OUT, name), dpi=200, bbox_inches="tight")
+    if name in ("fig_tpr_vs_k.png", "fig_nested_cv_performance.png"):
+        # manuscript copy: the caption carries the message, so no headline title
+        os.makedirs(MANUSCRIPT_FIGS, exist_ok=True)
+        if fig._suptitle is not None:
+            fig._suptitle.set_visible(False)
+        fig.savefig(os.path.join(MANUSCRIPT_FIGS, name), dpi=250, bbox_inches="tight")
+    plt.close(fig)
 
 # ---- Fig: hazard ratios, original code vs re-analysis
 hr = pd.read_csv(os.path.join(ROOT, "figures", "hazard_ratio_comparison.csv"))
