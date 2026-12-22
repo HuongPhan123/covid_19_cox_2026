@@ -109,9 +109,33 @@ class MissForest:
 # ---------------------------------------------------------------------------
 # Data helpers
 # ---------------------------------------------------------------------------
-def load_stage1(owid_path: str, end_date: Optional[str] = None) -> DataFrame:
-    """Data after the manual (stage-1) imputation, cut at the end of the study period."""
+def apply_corrections(df: DataFrame, corrections_path: str) -> DataFrame:
+    """Replace, for each corrected country, the rows from the first corrected date onwards by the
+    rows of ``corrections_path`` (built by scripts/build_data_corrections.py)."""
+    import os
+    if not os.path.exists(corrections_path):
+        return df
+    corr = pd.read_csv(corrections_path)
+    start = corr.groupby("iso_code")["date"].min()
+    keep = ~(df["iso_code"].isin(start.index)
+             & (df["date"] >= df["iso_code"].map(start).fillna("9999")))
+    out = pd.concat([df[keep], corr[df.columns]], ignore_index=True)
+    order = {iso: i for i, iso in enumerate(df["iso_code"].unique())}
+    out = out.sort_values(["iso_code", "date"], key=lambda c: c.map(order) if c.name == "iso_code" else c)
+    return out.reset_index(drop=True)
+
+
+def load_stage1(owid_path: str, end_date: Optional[str] = None,
+                corrections: bool = True) -> DataFrame:
+    """Data after the manual (stage-1) imputation, cut at the end of the study period.
+
+    With ``corrections`` (default), the reporting errors listed in
+    scripts/build_data_corrections.py (data/owid_corrections.csv) are corrected first.
+    """
+    import os
     df = pd.read_csv(owid_path)
+    if corrections:
+        df = apply_corrections(df, os.path.join(os.path.dirname(owid_path), "owid_corrections.csv"))
     if end_date is not None:
         df = truncate_owid(df, end_date)
     df = df.drop(columns=["population_density"])
