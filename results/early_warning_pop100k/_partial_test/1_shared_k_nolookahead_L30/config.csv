@@ -1,0 +1,2 @@
+experiment,min_lead,n_splits,random_state,tol,n_boot,alpha_Advisory,alpha_Watch,alpha_Warning,never_detectable_RED,never_detectable_iso,fold_k
+1_shared_k_nolookahead_L30,30,5,42,0.01,2000,0.3,0.15,0.1,1,KIR,12 106 12 12 12

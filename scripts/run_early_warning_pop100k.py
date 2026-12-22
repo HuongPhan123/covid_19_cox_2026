@@ -89,12 +89,12 @@ def spacing(final_dec):
 
 
 def main():
+    global OUT
     idp = labels()
     idp.to_csv(os.path.join(OUT, "labels.csv"), index=False)
     print("countries", len(idp), "RED", int(idp.status.sum()), "relabelled",
           idp.loc[idp.relabelled, "iso_code"].tolist())
     have = {f[:-4] for f in os.listdir(MODELS) if f.endswith(".pkl")}
-    global OUT
     if len(have) < len(idp):                      # partial run (test): separate output folder
         print(f"only {len(have)} of {len(idp)} fold models: partial run")
         idp = idp[idp["iso_code"].isin(have)].reset_index(drop=True)
@@ -106,7 +106,7 @@ def main():
     risks = {m: {i: LandmarkRisk(f, cut=cut, lookahead=(m == "lookahead")) for i, f in folds.items()}
              for m in ("lookahead", "nolookahead")}
     # check: look-ahead scores reproduce the saved survival curves
-    diff = max(np.abs(risks["lookahead"][i].survival_full(f["curve"]["time"].to_numpy())
+    diff = max(np.abs(risks["lookahead"][i].survival_full(f["curve"]["time"].to_numpy().astype(int))
                       - f["curve"]["survival_probability"].to_numpy()).max() for i, f in folds.items())
     print("max |S_lookahead - saved curve| =", diff)
     perf, space = [], []
