@@ -1,0 +1,23 @@
+{
+  "countries": 230,
+  "events": 162,
+  "censored": 68,
+  "excluded": 0,
+  "best_params": {
+    "stages": 2,
+    "l1_penalized": 31,
+    "l2_penalized": 7,
+    "mock_1": 549
+  },
+  "cutting_points": [
+    549
+  ],
+  "l1": 0.31,
+  "l2": 0.07,
+  "cv_c_index": 0.7355571847507332,
+  "c_index_all_data": 0.7510927076144468,
+  "events_per_stage": [
+    132,
+    30
+  ]
+}

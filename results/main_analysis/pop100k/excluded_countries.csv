@@ -1,0 +1,37 @@
+iso_code,continent,population,location,median_age,classification,Overall_score,group,first_case,duration,status
+AIA,North America,15877.0,Anguilla,37.2,LOWER-MIDDLE INCOME,9.81,Full democracy,2020-03-29,393,True
+AND,Europe,79843.0,Andorra,42.9,HIGH-INCOME,7.06,Flawed democracy,2020-03-08,22,True
+ASM,Oceania,44295.0,American Samoa,29.7,HIGH-INCOME,3.65,Authoritarian,2021-09-19,169,True
+ATG,North America,93772.0,Antigua and Barbuda,32.1,HIGH-INCOME,8.09,Full democracy,2020-03-15,344,True
+BES,North America,27052.0,Bonaire Sint Eustatius and Saba,39.6,HIGH-INCOME,7.18,Flawed democracy,2020-04-05,176,True
+BLM,North America,10994.0,Saint Barthelemy,39.1,LOW-INCOME,7.38,Flawed democracy,2020-03-08,204,True
+BMU,North America,64207.0,Bermuda,45.3,HIGH-INCOME,4.2,Hybrid regime,2020-03-22,274,True
+COK,Oceania,17032.0,Cook Islands,33.2,HIGH-INCOME,8.14,Full democracy,2022-02-20,15,True
+CYM,North America,68722.0,Cayman Islands,37.6,HIGH-INCOME,9.61,Full democracy,2020-03-15,589,True
+DMA,North America,72758.0,Dominica,31.9,UPPER-MIDDLE-INCOME,6.28,Flawed democracy,2020-03-29,505,True
+FLK,South America,3801.0,Falkland Islands,39.8,UPPER-MIDDLE-INCOME,9.61,Full democracy,2020-04-05,372,True
+FRO,Europe,53117.0,Faeroe Islands,37.8,HIGH-INCOME,6.41,Flawed democracy,2020-03-08,15,True
+GGY,Europe,63329.0,Guernsey,39.3,HIGH-INCOME,5.57,Hybrid regime,2020-03-08,330,True
+GIB,Europe,32677.0,Gibraltar,41.9,HIGH-INCOME,8.8,Full democracy,2020-03-08,225,True
+GRL,North America,56494.0,Greenland,34.1,HIGH-INCOME,9.61,Full democracy,2020-03-22,603,True
+IMN,Europe,84534.0,Isle of Man,45.4,HIGH-INCOME,6.52,Flawed democracy,2020-03-22,351,True
+KNA,North America,47681.0,Saint Kitts and Nevis,34.3,HIGH-INCOME,9.0,Full democracy,2020-03-29,449,True
+LIE,Europe,39355.0,Liechtenstein,43.9,HIGH-INCOME,6.17,Flawed democracy,2020-03-08,225,True
+MAF,North America,31816.0,Saint Martin (French part),38.5,HIGH-INCOME,7.98,Flawed democracy,2020-03-08,162,True
+MCO,Europe,36491.0,Monaco,54.4,HIGH-INCOME,7.64,Flawed democracy,2020-01-05,351,True
+MHL,Oceania,41593.0,Marshall Islands,25.11,UPPER-MIDDLE-INCOME,7.64,Flawed democracy,2020-11-01,607,False
+MNP,Oceania,49574.0,Northern Mariana Islands,38.5,HIGH-INCOME,9.3,Full democracy,2020-04-05,603,True
+MSR,North America,4413.0,Montserrat,43.2,LOW-INCOME,4.14,Hybrid regime,2020-03-22,659,True
+NIU,Oceania,1952.0,Niue,35.9,LOW-INCOME,5.41,Hybrid regime,2022-03-13,15,True
+NRU,Oceania,12691.0,Nauru,20.2,HIGH-INCOME,2.22,Authoritarian,2022-04-03,78,True
+PLW,Oceania,18084.0,Palau,35.7,UPPER-MIDDLE-INCOME,6.17,Flawed democracy,2021-08-22,148,True
+SMR,Europe,33690.0,San Marino,46.7,HIGH-INCOME,1.96,Authoritarian,2020-03-01,22,True
+SPM,North America,5885.0,Saint Pierre and Miquelon,44.1,LOW-INCOME,7.18,Flawed democracy,2020-04-12,589,True
+SXM,North America,44192.0,Sint Maarten (Dutch part),47.0,HIGH-INCOME,2.22,Authoritarian,2020-03-22,148,True
+TCA,North America,45726.0,Turks and Caicos Islands,37.7,HIGH-INCOME,7.05,Flawed democracy,2020-03-29,141,True
+TKL,Oceania,1893.0,Tokelau,26.6,LOW-INCOME,7.05,Flawed democracy,2020-01-05,908,False
+TUV,Oceania,11335.0,Tuvalu,25.0,UPPER-MIDDLE-INCOME,4.47,Hybrid regime,2022-05-22,40,False
+VAT,Europe,808.0,Vatican,57.6,LOW-INCOME,9.81,Full democracy,2020-01-05,85,True
+VGB,North America,31332.0,British Virgin Islands,38.6,HIGH-INCOME,8.28,Full democracy,2020-03-29,463,True
+VIR,North America,99479.0,United States Virgin Islands,42.2,HIGH-INCOME,7.96,Flawed democracy,2020-03-22,148,True
+WLF,Oceania,11596.0,Wallis and Futuna,36.2,LOW-INCOME,9.28,Full democracy,2020-10-25,141,True

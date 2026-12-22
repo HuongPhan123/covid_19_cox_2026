@@ -1,0 +1,5 @@
+end_date,countries,events,censored,max duration (days),country-days,% observed total tests per thousand,% observed people fully vaccinated per hundred,% observed stringency index
+2022-03-31,193,129,64,817,96591,41.6,10.8,90.7
+2022-06-30,194,129,65,908,102483,40.0,10.9,90.8
+2022-12-31,194,132,62,1092,114110,35.9,10.7,91.1
+2024-06-06,194,132,62,1615,145438,28.2,9.0,71.5
