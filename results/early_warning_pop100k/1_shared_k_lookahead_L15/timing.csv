@@ -1,0 +1,11 @@
+experiment,step,n_train,n_test,time_select_s,time_apply_s,time_s
+1_shared_k_lookahead_L15,outer fold 1,155.0,39.0,0.16343871999924886,0.009759462001966313,0.17319818200121517
+1_shared_k_lookahead_L15,outer fold 2,155.0,39.0,0.15601895099825924,0.008925531001295894,0.16494448199955514
+1_shared_k_lookahead_L15,outer fold 3,155.0,39.0,0.15694336199885583,0.00937890199929825,0.16632226399815409
+1_shared_k_lookahead_L15,outer fold 4,155.0,39.0,0.15948682500311406,0.009935785998095525,0.1694226110012096
+1_shared_k_lookahead_L15,outer fold 5,156.0,38.0,0.15406059100132552,0.009065195001312532,0.16312578600263805
+1_shared_k_lookahead_L15,"steps 2-3: scores M_i(k), all countries and k",,,,,2.5979797809995944
+1_shared_k_lookahead_L15,"step 6: nested CV, all outer folds",,,,,0.883129125002597
+1_shared_k_lookahead_L15,step 6: bootstrap CIs (2000 resamples),,,,,0.5070914459975029
+1_shared_k_lookahead_L15,"step 7: final rule, all countries",,,,,0.15331082900229376
+1_shared_k_lookahead_L15,total (steps 2-7),,,,,4.141511181001988
