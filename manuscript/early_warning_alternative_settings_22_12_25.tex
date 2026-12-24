@@ -21,15 +21,15 @@
 \maketitle
 
 \section{Purpose}
-The manuscript (\texttt{manuscript\_22\_12\_25.tex}) defines the three alert levels by prediction horizons: the Advisory, Watch and Warning levels monitor the predicted probability of reaching RED within 90, 60 and 30 days, $P(t,h) = 1 - S(t+h)/S(t)$. This report gathers the results of the other definitions that were evaluated on the same 194 countries and are not included in the paper:
+The manuscript (\texttt{manuscript\_22\_12\_25.tex}) defines the three alert levels by prediction horizons: the Advisory, Watch and Warning levels monitor the predicted probability of reaching RED within 90, 60 and 30 days, $P(t,h) = 1 - S_t(t+h)/S_t(t)$, where the curve $S_t$ is predicted on day $t$ with the covariates known on that day. This report gathers the results of the other approaches that were evaluated on the same 194 countries and are not included in the paper: the two definitions based on the past increase of the predicted risk, and all definitions computed with full-stage covariates, including the prediction horizons:
 \begin{enumerate}
 \item \textbf{Shared window $k$} (the definition of the earlier versions of the paper). The score is the increase of the predicted risk over the previous $k$ days, $R(t,k) = 1 - S(t)/S(t-k)$. One window is shared by the three levels and chosen to maximize the mean detection rate of the three levels, $k^* = \min\{k \in \mathcal{K} : \overline{\mathrm{TPR}}(k) \ge \max_{k'} \overline{\mathrm{TPR}}(k') - \varepsilon\}$, with $\mathcal{K} = \{7,\dots,150\}$ days and $\varepsilon = 0.01$.
 \item \textbf{One window per level.} The same score, but each level $\ell$ has its own window, chosen with the same tolerance rule on its own detection rate, $k_\ell^* = \min\{k \in \mathcal{K} : \mathrm{TPR}_\ell(k) \ge \max_{k'} \mathrm{TPR}_\ell(k') - \varepsilon\}$.
-\item \textbf{Prediction horizons} (the definition of the paper), given for comparison.
+\item \textbf{Prediction horizons.} The definition of the paper; with covariates known at day $t$ it is given for comparison, with full-stage covariates its results are reported in section~\ref{sec:fullstage}.
 \end{enumerate}
 In all definitions, the threshold of each level is the order statistic of rank $\lceil (1-\alpha_\ell)(n_0+1)\rceil$ of the highest scores of the $n_0$ non-RED countries over their admissible days, with $\alpha_\ell = 30\%$, 15\% and 10\%; a RED country is detected if a warning is issued at least $L$ days before its transition ($L = 30$ or 15 days). The performance is estimated by stratified nested 5-fold cross-validation (seed 42), with 95\% confidence intervals from 2000 bootstrap resamples of countries, on the leave-one-out survival curves of the 194 countries (in-fold MissForest; C-index 0.832). Outcomes are observed until 31 December 2022: 132 RED and 62 non-RED countries.
 
-Each definition is evaluated with \emph{full-stage covariates} (the stage summaries of the time-dependent covariates over the whole stage, as in the survival curves of the paper) and with \emph{covariates known at day $t$} (the summaries computed from the days up to $t$ only, as in prospective use).
+Each definition is evaluated with \emph{full-stage covariates} (the stage summaries of the time-dependent covariates over the whole stage, as in the leave-one-out survival curves of Figure~4 of the paper, which use at day $t$ covariate values observed after $t$) and with \emph{covariates known at day $t$} (the summaries computed from the days up to $t$ only, as in prospective use; the setting of the paper).
 
 \section{Performance of the three definitions}
 \begin{table}[H]
@@ -101,6 +101,60 @@ Minimum lead time & Level (false-alarm rate $\alpha_\ell$) & TPR (\%) & FPR (\%)
 \label{fig:tprk}
 \end{figure}
 
+\section{Prediction horizons with full-stage covariates}\label{sec:fullstage}
+With full-stage covariates, the warnings are computed from the leave-one-out survival curves of the paper (Figure~4 of the paper), $P(t,h) = 1 - S(t+h)/S(t)$. The thresholds selected on all 194 countries are 0.106 (Advisory, $h = 90$ days), 0.170 (Watch, $h = 60$ days) and 0.135 (Warning, $h = 30$ days). The three levels detect 81\%, 63\% and 50\% of the transitions ($L = 30$), on average 179, 129 and 104 days in advance, with false-alarm rates of 31\%, 13\% and 10\% (Table~\ref{tab:fullstage}). For the 71 RED countries warned at the three levels, the Watch alert follows the Advisory alert after a median of 51 days and the Warning alert follows the Watch alert after a median of 30 days. The three countries that reached RED after June 2022 were warned at all three levels, 100 to 531 days before their transition. Compared with the covariates known at day $t$ (the paper: 80\%, 55\% and 33\%), the detection rates are higher at the Watch and Warning levels and the lead times shorter; these curves, however, use at day $t$ covariate values that are only observed after $t$.
+
+\begin{table}[H]
+\centering
+\caption{Prediction horizons, full-stage covariates: performance in nested 5-fold cross-validation (95\% bootstrap confidence intervals in brackets).}
+\label{tab:fullstage}
+\small
+\begin{tabular}{llccc}
+\toprule
+Minimum lead time & Level (horizon, false-alarm rate $\alpha_\ell$) & TPR (\%) & FPR (\%) & ALT (days)\\
+\midrule
+\multirow{3}{*}{$L = 30$ days} & Advisory (90 days, 30\%) & 81.1 (74.4--87.5) & 30.6 (19.6--42.4) & 179 (161--197)\\
+& Watch (60 days, 15\%) & 62.9 (54.6--71.3) & 12.9 (5.1--22.2) & 129 (113--148)\\
+& Warning (30 days, 10\%) & 50.0 (41.4--58.6) & 9.7 (3.0--17.4) & 104 (86--126)\\
+\midrule
+\multirow{3}{*}{$L = 15$ days} & Advisory (90 days, 30\%) & 81.8 (75.4--88.3) & 30.6 (19.6--42.4) & 177 (160--196)\\
+& Watch (60 days, 15\%) & 65.2 (56.9--73.3) & 12.9 (5.1--22.2) & 125 (108--144)\\
+& Warning (30 days, 10\%) & 56.8 (48.1--65.4) & 9.7 (3.0--17.4) & 94 (77--114)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig_horizon_scores_pop100k.png}
+\caption{Prediction horizons, full-stage covariates: highest predicted probability of reaching RED within the horizon of each level over the admissible days ($L = 30$ days); dashed lines: thresholds selected on all 194 countries.}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Prediction horizons, full-stage covariates: thresholds selected in each outer fold and performance on the held-out countries of the fold ($L = 30$ days).}
+\small
+\begin{adjustbox}{max width=\textwidth}\begin{tabular}{cccccccc}
+\toprule
+ & & \multicolumn{3}{c}{Threshold} & \multicolumn{3}{c}{TPR / FPR (\%)}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Outer fold & RED / non-RED & Advisory & Watch & Warning & Advisory & Watch & Warning\\
+\midrule
+1 & 27 / 12 & 0.113 & 0.171 & 0.170 & 81.5 / 8.3 & 63.0 / 8.3 & 55.6 / 0.0\\
+2 & 27 / 12 & 0.099 & 0.171 & 0.170 & 77.8 / 33.3 & 51.9 / 8.3 & 40.7 / 0.0\\
+3 & 26 / 13 & 0.087 & 0.137 & 0.107 & 80.8 / 69.2 & 73.1 / 38.5 & 61.5 / 38.5\\
+4 & 26 / 13 & 0.099 & 0.171 & 0.135 & 80.8 / 30.8 & 65.4 / 7.7 & 53.8 / 7.7\\
+5 & 26 / 12 & 0.113 & 0.177 & 0.170 & 84.6 / 8.3 & 61.5 / 0.0 & 38.5 / 0.0\\
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{fig9_examples_horizon_pop100k.png}
+\caption{Japan, prediction horizons with full-stage covariates. Top: leave-one-out survival curve with the Advisory (blue), Watch (yellow) and Warning (green) alert days and the RED transition (red cross). Bottom: $P(t, h)$ for $h = 90$, 60 and 30 days with the thresholds (dashed lines); the dotted vertical line marks 30 days before the transition.}
+\end{figure}
+
 \section{Separation of the alert levels in time}
 With a one-week window, the Watch and Warning thresholds of the shared window are close (0.049 and 0.056), and a sharp increase of the predicted risk usually exceeds both on the same day. Table~\ref{tab:spacing} gives, for the RED countries warned at the three levels, the median number of days between consecutive alerts and the share of countries for which they fall on the same day. With the shared window or with one window per level, the Watch and Warning alerts coincide for about three quarters of these countries ($L = 30$, full-stage covariates), so that the three levels add little to each other. With the horizons, the alerts follow each other after a median of 51 and 30 days and coincide for only 1\% of the countries.
 
@@ -133,7 +187,7 @@ $L$ & Definition & Covariates & Countries & Advisory $\to$ Watch & Watch $\to$ W
 \end{table}
 
 \section{Example: Japan}
-Japan reached RED on day 751 after its first reported case (late January 2022). With the shared one-week window, the three alerts are issued on the same day, day 639 (early October 2021), 112 days before the transition, when the weekly increase of the predicted risk exceeds the three thresholds at once. With the horizons, the Advisory, Watch and Warning alerts are issued on days 549, 600 and 630, that is 202, 151 and 121 days before the transition (Figure~\ref{fig:japan}).
+Japan reached RED on day 751 after its first reported case (late January 2022). With full-stage covariates and the shared one-week window, the three alerts are issued on the same day, day 639 (early October 2021), 112 days before the transition, when the weekly increase of the predicted risk exceeds the three thresholds at once. With full-stage covariates and the horizons, the Advisory, Watch and Warning alerts are issued on days 549, 600 and 630, that is 202, 151 and 121 days before the transition (Figure~\ref{fig:japan}). With the covariates known at day $t$ (the paper), they are issued much earlier, on days 178, 411 and 441 (573, 340 and 310 days before the transition), because the curves predicted in 2020 and early 2021 do not yet include the high vaccination coverage reached later.
 
 \begin{figure}[H]
 \centering
@@ -162,9 +216,9 @@ Outer fold & $L = 30$: $k$ & $L = 30$: Warning TPR / FPR (\%) & $L = 15$: $k$ & 
 The selected window varies between folds (from 8 to 50 days with $L = 30$, 7 or 8 days with $L = 15$) because the detection rate is almost flat in $k$.
 
 \section{Comparison with the previous analysis (230 countries)}
-In the previous version of the paper (230 countries and territories, uncorrected RED dates, cutting point 561 days), the shared window was $k^* = 29$ days and the three levels detected 60\%, 51\% and 41\% of the transitions ($L = 30$) with false-alarm rates of 32\%, 16\% and 10\%. On the 194 countries, the shared window detects fewer transitions at the Watch and Warning levels (36\% and 31\%), mainly because the selected window is now one week, for which the Watch and Warning thresholds almost coincide. The horizon definition retained in the paper detects more transitions than either.
+In the previous version of the paper (230 countries and territories, uncorrected RED dates, cutting point 561 days), the shared window was $k^* = 29$ days and the three levels detected 60\%, 51\% and 41\% of the transitions ($L = 30$) with false-alarm rates of 32\%, 16\% and 10\%. On the 194 countries, the shared window detects fewer transitions at the Watch and Warning levels (36\% and 31\%), mainly because the selected window is now one week, for which the Watch and Warning thresholds almost coincide. The definition of the paper (horizons, covariates known at day $t$) detects 80\%, 55\% and 33\% of the transitions with false-alarm rates of 29\%, 16\% and 10\%: more transitions than the previous analysis at the Advisory and Watch levels, fewer at the Warning level, without using covariate values observed after the warning.
 
 \section*{Files}
-Results: \texttt{results/early\_warning\_pop100k/} (\texttt{comparison\_performance.csv}, \texttt{comparison\_spacing.csv}, one folder per definition, covariate mode and $L$). Scripts: \texttt{scripts/run\_loocv\_pop100k.py}, \texttt{scripts/run\_early\_warning\_pop100k.py}, \texttt{scripts/manuscript\_assets\_ews\_pop100k.py}. The version of the manuscript with the shared window as the main definition is kept as \texttt{manuscript/manuscript\_22\_12\_25\_shared\_k.tex}.
+Results: \texttt{results/early\_warning\_pop100k/} (\texttt{comparison\_performance.csv}, \texttt{comparison\_spacing.csv}, one folder per definition, covariate mode and $L$). Scripts: \texttt{scripts/run\_loocv\_pop100k.py}, \texttt{scripts/run\_early\_warning\_pop100k.py}, \texttt{scripts/manuscript\_assets\_ews\_pop100k.py}. The versions of the manuscript with the shared window and with the horizons computed from full-stage covariates as the main definition are kept as \texttt{manuscript/manuscript\_22\_12\_25\_shared\_k.tex} and \texttt{manuscript/manuscript\_22\_12\_25\_horizon\_fullstage.tex}. Scripts of the horizon figures: \texttt{scripts/manuscript\_assets\_ews\_horizon\_pop100k.py} (full-stage) and \texttt{scripts/manuscript\_assets\_ews\_horizon\_t\_pop100k.py} (paper).
 
 \end{document}
