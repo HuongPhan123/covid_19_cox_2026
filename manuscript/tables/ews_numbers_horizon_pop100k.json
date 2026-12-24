@@ -1,0 +1,599 @@
+{
+ "select_time_L30": 0.21193928099999937,
+ "select_time_L15": 0.2023213040000087,
+ "lookahead_L30": {
+  "pooled": [
+   {
+    "level": "Advisory",
+    "TPR": 0.8106,
+    "FPR": 0.3065,
+    "ALT": 178.8785,
+    "RED": 132,
+    "non_RED": 62,
+    "detected": 107,
+    "false_alarms": 19,
+    "TPR_low": 0.7444,
+    "TPR_high": 0.875,
+    "FPR_low": 0.196,
+    "FPR_high": 0.4243,
+    "ALT_low": 161.1287,
+    "ALT_high": 196.7479
+   },
+   {
+    "level": "Watch",
+    "TPR": 0.6288,
+    "FPR": 0.129,
+    "ALT": 128.9277,
+    "RED": 132,
+    "non_RED": 62,
+    "detected": 83,
+    "false_alarms": 8,
+    "TPR_low": 0.5462,
+    "TPR_high": 0.7132,
+    "FPR_low": 0.0508,
+    "FPR_high": 0.2222,
+    "ALT_low": 112.6717,
+    "ALT_high": 147.8341
+   },
+   {
+    "level": "Warning",
+    "TPR": 0.5,
+    "FPR": 0.0968,
+    "ALT": 104.4091,
+    "RED": 132,
+    "non_RED": 62,
+    "detected": 66,
+    "false_alarms": 6,
+    "TPR_low": 0.4135,
+    "TPR_high": 0.586,
+    "FPR_low": 0.0303,
+    "FPR_high": 0.1739,
+    "ALT_low": 85.6212,
+    "ALT_high": 126.128
+   }
+  ],
+  "final": [
+   {
+    "level": "Advisory",
+    "alpha": 0.3,
+    "h": 90,
+    "threshold": 0.106127447193567
+   },
+   {
+    "level": "Watch",
+    "alpha": 0.15,
+    "h": 60,
+    "threshold": 0.1702760315612346
+   },
+   {
+    "level": "Warning",
+    "alpha": 0.1,
+    "h": 30,
+    "threshold": 0.1346036323670608
+   }
+  ],
+  "relabelled": [
+   {
+    "iso_code": "CHN",
+    "level": "Advisory",
+    "alarm": true,
+    "lead_time": 531.0
+   },
+   {
+    "iso_code": "CHN",
+    "level": "Watch",
+    "alarm": true,
+    "lead_time": 501.0
+   },
+   {
+    "iso_code": "CHN",
+    "level": "Warning",
+    "alarm": true,
+    "lead_time": 471.0
+   },
+   {
+    "iso_code": "FSM",
+    "level": "Advisory",
+    "alarm": true,
+    "lead_time": 100.0
+   },
+   {
+    "iso_code": "FSM",
+    "level": "Watch",
+    "alarm": true,
+    "lead_time": 100.0
+   },
+   {
+    "iso_code": "FSM",
+    "level": "Warning",
+    "alarm": true,
+    "lead_time": 100.0
+   },
+   {
+    "iso_code": "GTM",
+    "level": "Advisory",
+    "alarm": true,
+    "lead_time": 468.0
+   },
+   {
+    "iso_code": "GTM",
+    "level": "Watch",
+    "alarm": true,
+    "lead_time": 424.0
+   },
+   {
+    "iso_code": "GTM",
+    "level": "Warning",
+    "alarm": true,
+    "lead_time": 401.0
+   }
+  ]
+ },
+ "lookahead_L15": {
+  "pooled": [
+   {
+    "level": "Advisory",
+    "TPR": 0.8182,
+    "FPR": 0.3065,
+    "ALT": 177.4074,
+    "RED": 132,
+    "non_RED": 62,
+    "detected": 108,
+    "false_alarms": 19,
+    "TPR_low": 0.7536,
+    "TPR_high": 0.8832,
+    "FPR_low": 0.196,
+    "FPR_high": 0.4243,
+    "ALT_low": 159.7632,
+    "ALT_high": 195.5603
+   },
+   {
+    "level": "Watch",
+    "TPR": 0.6515,
+    "FPR": 0.129,
+    "ALT": 125.2209,
+    "RED": 132,
+    "non_RED": 62,
+    "detected": 86,
+    "false_alarms": 8,
+    "TPR_low": 0.5694,
+    "TPR_high": 0.7328,
+    "FPR_low": 0.0508,
+    "FPR_high": 0.2222,
+    "ALT_low": 108.2843,
+    "ALT_high": 144.0663
+   },
+   {
+    "level": "Warning",
+    "TPR": 0.5682,
+    "FPR": 0.0968,
+    "ALT": 94.4533,
+    "RED": 132,
+    "non_RED": 62,
+    "detected": 75,
+    "false_alarms": 6,
+    "TPR_low": 0.4809,
+    "TPR_high": 0.6538,
+    "FPR_low": 0.0303,
+    "FPR_high": 0.1739,
+    "ALT_low": 77.1424,
+    "ALT_high": 114.3089
+   }
+  ],
+  "final": [
+   {
+    "level": "Advisory",
+    "alpha": 0.3,
+    "h": 90,
+    "threshold": 0.106127447193567
+   },
+   {
+    "level": "Watch",
+    "alpha": 0.15,
+    "h": 60,
+    "threshold": 0.1702760315612346
+   },
+   {
+    "level": "Warning",
+    "alpha": 0.1,
+    "h": 30,
+    "threshold": 0.1346036323670608
+   }
+  ],
+  "relabelled": [
+   {
+    "iso_code": "CHN",
+    "level": "Advisory",
+    "alarm": true,
+    "lead_time": 531.0
+   },
+   {
+    "iso_code": "CHN",
+    "level": "Watch",
+    "alarm": true,
+    "lead_time": 501.0
+   },
+   {
+    "iso_code": "CHN",
+    "level": "Warning",
+    "alarm": true,
+    "lead_time": 471.0
+   },
+   {
+    "iso_code": "FSM",
+    "level": "Advisory",
+    "alarm": true,
+    "lead_time": 100.0
+   },
+   {
+    "iso_code": "FSM",
+    "level": "Watch",
+    "alarm": true,
+    "lead_time": 100.0
+   },
+   {
+    "iso_code": "FSM",
+    "level": "Warning",
+    "alarm": true,
+    "lead_time": 100.0
+   },
+   {
+    "iso_code": "GTM",
+    "level": "Advisory",
+    "alarm": true,
+    "lead_time": 468.0
+   },
+   {
+    "iso_code": "GTM",
+    "level": "Watch",
+    "alarm": true,
+    "lead_time": 424.0
+   },
+   {
+    "iso_code": "GTM",
+    "level": "Warning",
+    "alarm": true,
+    "lead_time": 401.0
+   }
+  ]
+ },
+ "nolookahead_L30": {
+  "pooled": [
+   {
+    "level": "Advisory",
+    "TPR": 0.803,
+    "FPR": 0.2903,
+    "ALT": 236.1604,
+    "RED": 132,
+    "non_RED": 62,
+    "detected": 106,
+    "false_alarms": 18,
+    "TPR_low": 0.7313,
+    "TPR_high": 0.8651,
+    "FPR_low": 0.1803,
+    "FPR_high": 0.4091,
+    "ALT_low": 206.7285,
+    "ALT_high": 265.011
+   },
+   {
+    "level": "Watch",
+    "TPR": 0.553,
+    "FPR": 0.1613,
+    "ALT": 178.2055,
+    "RED": 132,
+    "non_RED": 62,
+    "detected": 73,
+    "false_alarms": 10,
+    "TPR_low": 0.471,
+    "TPR_high": 0.6371,
+    "FPR_low": 0.075,
+    "FPR_high": 0.2549,
+    "ALT_low": 145.442,
+    "ALT_high": 216.484
+   },
+   {
+    "level": "Warning",
+    "TPR": 0.3333,
+    "FPR": 0.0968,
+    "ALT": 164.0455,
+    "RED": 132,
+    "non_RED": 62,
+    "detected": 44,
+    "false_alarms": 6,
+    "TPR_low": 0.254,
+    "TPR_high": 0.4179,
+    "FPR_low": 0.0308,
+    "FPR_high": 0.1765,
+    "ALT_low": 128.5536,
+    "ALT_high": 203.008
+   }
+  ],
+  "final": [
+   {
+    "level": "Advisory",
+    "alpha": 0.3,
+    "h": 90,
+    "threshold": 0.2225350436703134
+   },
+   {
+    "level": "Watch",
+    "alpha": 0.15,
+    "h": 60,
+    "threshold": 0.3567783934845173
+   },
+   {
+    "level": "Warning",
+    "alpha": 0.1,
+    "h": 30,
+    "threshold": 0.3114932246689434
+   }
+  ],
+  "relabelled": [
+   {
+    "iso_code": "CHN",
+    "level": "Advisory",
+    "alarm": true,
+    "lead_time": 678.0
+   },
+   {
+    "iso_code": "CHN",
+    "level": "Watch",
+    "alarm": true,
+    "lead_time": 389.0
+   },
+   {
+    "iso_code": "CHN",
+    "level": "Warning",
+    "alarm": true,
+    "lead_time": 352.0
+   },
+   {
+    "iso_code": "FSM",
+    "level": "Advisory",
+    "alarm": true,
+    "lead_time": 100.0
+   },
+   {
+    "iso_code": "FSM",
+    "level": "Watch",
+    "alarm": true,
+    "lead_time": 100.0
+   },
+   {
+    "iso_code": "FSM",
+    "level": "Warning",
+    "alarm": true,
+    "lead_time": 100.0
+   },
+   {
+    "iso_code": "GTM",
+    "level": "Advisory",
+    "alarm": true,
+    "lead_time": 713.0
+   },
+   {
+    "iso_code": "GTM",
+    "level": "Watch",
+    "alarm": true,
+    "lead_time": 669.0
+   },
+   {
+    "iso_code": "GTM",
+    "level": "Warning",
+    "alarm": true,
+    "lead_time": 632.0
+   }
+  ]
+ },
+ "nolookahead_L15": {
+  "pooled": [
+   {
+    "level": "Advisory",
+    "TPR": 0.8182,
+    "FPR": 0.2903,
+    "ALT": 232.2222,
+    "RED": 132,
+    "non_RED": 62,
+    "detected": 108,
+    "false_alarms": 18,
+    "TPR_low": 0.75,
+    "TPR_high": 0.8803,
+    "FPR_low": 0.1803,
+    "FPR_high": 0.4091,
+    "ALT_low": 202.4326,
+    "ALT_high": 261.5774
+   },
+   {
+    "level": "Watch",
+    "TPR": 0.5985,
+    "FPR": 0.1613,
+    "ALT": 166.4684,
+    "RED": 132,
+    "non_RED": 62,
+    "detected": 79,
+    "false_alarms": 10,
+    "TPR_low": 0.5166,
+    "TPR_high": 0.6818,
+    "FPR_low": 0.075,
+    "FPR_high": 0.2549,
+    "ALT_low": 135.0633,
+    "ALT_high": 203.5905
+   },
+   {
+    "level": "Warning",
+    "TPR": 0.3939,
+    "FPR": 0.0968,
+    "ALT": 141.9423,
+    "RED": 132,
+    "non_RED": 62,
+    "detected": 52,
+    "false_alarms": 6,
+    "TPR_low": 0.3071,
+    "TPR_high": 0.48,
+    "FPR_low": 0.0308,
+    "FPR_high": 0.1765,
+    "ALT_low": 109.6879,
+    "ALT_high": 181.0115
+   }
+  ],
+  "final": [
+   {
+    "level": "Advisory",
+    "alpha": 0.3,
+    "h": 90,
+    "threshold": 0.2225350436703134
+   },
+   {
+    "level": "Watch",
+    "alpha": 0.15,
+    "h": 60,
+    "threshold": 0.3567783934845173
+   },
+   {
+    "level": "Warning",
+    "alpha": 0.1,
+    "h": 30,
+    "threshold": 0.3114932246689434
+   }
+  ],
+  "relabelled": [
+   {
+    "iso_code": "CHN",
+    "level": "Advisory",
+    "alarm": true,
+    "lead_time": 678.0
+   },
+   {
+    "iso_code": "CHN",
+    "level": "Watch",
+    "alarm": true,
+    "lead_time": 389.0
+   },
+   {
+    "iso_code": "CHN",
+    "level": "Warning",
+    "alarm": true,
+    "lead_time": 352.0
+   },
+   {
+    "iso_code": "FSM",
+    "level": "Advisory",
+    "alarm": true,
+    "lead_time": 100.0
+   },
+   {
+    "iso_code": "FSM",
+    "level": "Watch",
+    "alarm": true,
+    "lead_time": 100.0
+   },
+   {
+    "iso_code": "FSM",
+    "level": "Warning",
+    "alarm": true,
+    "lead_time": 100.0
+   },
+   {
+    "iso_code": "GTM",
+    "level": "Advisory",
+    "alarm": true,
+    "lead_time": 713.0
+   },
+   {
+    "iso_code": "GTM",
+    "level": "Watch",
+    "alarm": true,
+    "lead_time": 669.0
+   },
+   {
+    "iso_code": "GTM",
+    "level": "Warning",
+    "alarm": true,
+    "lead_time": 632.0
+   }
+  ]
+ },
+ "spacing": [
+  {
+   "setting": "3 horizon",
+   "mode": "lookahead",
+   "L": 30,
+   "n_all_three": 71,
+   "Advisory->Watch median": 51.0,
+   "Advisory->Watch same day %": 1.41,
+   "Advisory->Watch negative %": 0.0,
+   "Watch->Warning median": 30.0,
+   "Watch->Warning same day %": 1.41,
+   "Watch->Warning negative %": 0.0,
+   "Advisory->Warning median": 81.0,
+   "Advisory->Warning same day %": 1.41,
+   "Advisory->Warning negative %": 0.0
+  },
+  {
+   "setting": "3 horizon",
+   "mode": "nolookahead",
+   "L": 30,
+   "n_all_three": 54,
+   "Advisory->Watch median": 51.0,
+   "Advisory->Watch same day %": 1.85,
+   "Advisory->Watch negative %": 0.0,
+   "Watch->Warning median": 30.0,
+   "Watch->Warning same day %": 1.85,
+   "Watch->Warning negative %": 0.0,
+   "Advisory->Warning median": 109.0,
+   "Advisory->Warning same day %": 1.85,
+   "Advisory->Warning negative %": 0.0
+  },
+  {
+   "setting": "3 horizon",
+   "mode": "lookahead",
+   "L": 15,
+   "n_all_three": 79,
+   "Advisory->Watch median": 51.0,
+   "Advisory->Watch same day %": 1.27,
+   "Advisory->Watch negative %": 0.0,
+   "Watch->Warning median": 30.0,
+   "Watch->Warning same day %": 1.27,
+   "Watch->Warning negative %": 0.0,
+   "Advisory->Warning median": 81.0,
+   "Advisory->Warning same day %": 1.27,
+   "Advisory->Warning negative %": 0.0
+  },
+  {
+   "setting": "3 horizon",
+   "mode": "nolookahead",
+   "L": 15,
+   "n_all_three": 62,
+   "Advisory->Watch median": 52.5,
+   "Advisory->Watch same day %": 1.61,
+   "Advisory->Watch negative %": 0.0,
+   "Watch->Warning median": 30.0,
+   "Watch->Warning same day %": 1.61,
+   "Watch->Warning negative %": 0.0,
+   "Advisory->Warning median": 116.0,
+   "Advisory->Warning same day %": 1.61,
+   "Advisory->Warning negative %": 0.0
+  }
+ ],
+ "example": {
+  "iso": "JPN",
+  "duration": 751,
+  "alerts": [
+   [
+    "Advisory",
+    549,
+    202
+   ],
+   [
+    "Watch",
+    600,
+    151
+   ],
+   [
+    "Warning",
+    630,
+    121
+   ]
+  ]
+ }
+}

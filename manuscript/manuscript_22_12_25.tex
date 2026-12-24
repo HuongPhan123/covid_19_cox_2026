@@ -58,7 +58,7 @@
 \fi
 
 \begin{abstract}
-Understanding how rapidly countries progressed to high COVID-19 transmission levels is important for evaluating pandemic dynamics and supporting timely public health interventions. This paper examines the duration it took for \upd{194} countries and territories to reach a ``red'' risk level during the pandemic\new{ (January 2020 -- June 2022)}, as defined by exceeding 250 daily new cases per million. The study proposed a novel \new{data-driven} piece-wise Cox proportional hazard model to account for time-dependent covariates and coefficients\new{, providing an explicit, global-level description of the risk of pandemic escalation}. \new{Model tuning identified one change point at approximately \upd{621 days (about 20 months)} after the first reported case, separating two distinct stages in the pandemic evolution. The fitted model revealed median age, the date of the first reported case\upd{, democracy group and income group} as significant factors of progression to the RED stage. Vaccination coverage lowered the RED risk by \upd{81\% (HR = 0.19} per standard deviation, $p < 0.005$) in the first pandemic stage, but showed no significant association with the transition risk in the second stage.} Furthermore, we developed a practical early warning system that monitors the recent increase in predicted risk using the estimated survival curves\new{, which were predicted by leave-one-out cross-validation with a C-index of \upd{0.83}}. The system provides 3 alert escalation levels to balance early detection against false alarms\new{. The monitoring window (\upd{7} days) and the three alert thresholds are found automatically from the data, each threshold being set by a prespecified false-alarm rate (30\%, 15\% and 10\%). In nested cross-validation on countries not used for this selection, with the outcome observed until December 2022, the Advisory, Watch and Warning levels detected \upd{57\%, 36\% and 31\%} of the RED transitions at least 30 days in advance, on average about \upd{four} months before the transition, with false-alarm rates of \upd{31\%, 13\% and 10\%}. \upd{Defining the three levels instead by the predicted probability of reaching RED within 90, 60 and 30 days raised the detection rates to 81\%, 63\% and 50\% at the same false-alarm rates}}, enabling timely intervention according to different levels of risk tolerance.
+Understanding how rapidly countries progressed to high COVID-19 transmission levels is important for evaluating pandemic dynamics and supporting timely public health interventions. This paper examines the duration it took for \upd{194} countries and territories to reach a ``red'' risk level during the pandemic\new{ (January 2020 -- June 2022)}, as defined by exceeding 250 daily new cases per million. The study proposed a novel \new{data-driven} piece-wise Cox proportional hazard model to account for time-dependent covariates and coefficients\new{, providing an explicit, global-level description of the risk of pandemic escalation}. \new{Model tuning identified one change point at approximately \upd{621 days (about 20 months)} after the first reported case, separating two distinct stages in the pandemic evolution. The fitted model revealed median age, the date of the first reported case\upd{, democracy group and income group} as significant factors of progression to the RED stage. Vaccination coverage lowered the RED risk by \upd{81\% (HR = 0.19} per standard deviation, $p < 0.005$) in the first pandemic stage, but showed no significant association with the transition risk in the second stage.} Furthermore, we developed a practical early warning system that monitors \upd{the predicted probability of reaching the RED stage within the coming weeks} using the estimated survival curves\new{, which were predicted by leave-one-out cross-validation with a C-index of \upd{0.83}}. The system provides 3 alert escalation levels to balance early detection against false alarms\new{. \upd{The Advisory, Watch and Warning levels monitor the probability of reaching RED within 90, 60 and 30 days, and their thresholds} are found automatically from the data, each threshold being set by a prespecified false-alarm rate (30\%, 15\% and 10\%). In nested cross-validation on countries not used for this selection, with the outcome observed until December 2022, the Advisory, Watch and Warning levels detected \upd{81\%, 63\% and 50\%} of the RED transitions at least 30 days in advance, on average \upd{about six, four and three months} before the transition, with false-alarm rates of \upd{31\%, 13\% and 10\%}}, enabling timely intervention according to different levels of risk tolerance.
 \end{abstract}
 
 \noindent\textbf{Keywords} COVID-19 $\cdot$ Pandemic escalation $\cdot$ Vaccination $\cdot$ Risk level dashboard $\cdot$ Survival analysis $\cdot$ Cox model $\cdot$ Cross validation\new{ $\cdot$ Early warning system}.
@@ -80,7 +80,7 @@ To address these challenges, we propose a piecewise Cox modeling framework in wh
 \item It estimates survival probabilities for the time-to-red, providing dynamic estimates of the likelihood that a country remains below the highest risk level over time.
 \end{enumerate}
 Building upon these survival estimates, we further develop an early warning system with three alert levels. This framework enables decision-makers to balance timely intervention against the confidence of the warning according to different levels of risk tolerance.
-\new{The warning points of the three levels, that is, the monitoring window and the alert thresholds, are not fixed by hand: they are found automatically from the data under prespecified false-alarm rates, and the resulting system is evaluated on countries that were not used to find them.}
+\new{The warning points of the three levels, that is, \upd{the thresholds on the predicted probability of reaching RED within 90, 60 and 30 days}, are not fixed by hand: they are found automatically from the data under prespecified false-alarm rates, and the resulting system is evaluated on countries that were not used to find them.}
 
 \begin{newtextblock}
 The main contributions of this study are as follows.
@@ -192,90 +192,70 @@ Given the cutting points $t_s$, the coefficients $\beta$, $\alpha_{t_s}$ and the
 \end{algorithm}
 
 \subsection{\new{Automatic selection of early warning points}}\label{sec:ewsmethod}
-\new{The early warning system is built on the survival curves predicted by the piece-wise Cox model for countries not used to fit it (leave-one-out cross-validation, section~\ref{sec:ews}).} The absolute survival probability at a single time point is not sufficient for issuing early warnings. At the observed RED transition time, several event countries still retained survival probabilities above 0.5, whereas some censored countries reached comparable or even lower survival probabilities by the end of the observation period\new{ (Figure~\ref{fig:curves})}. In contrast, countries that eventually transitioned to the RED stage generally exhibited a more rapid decline in survival probability over time. To suggest an early warning system, we propose a dynamic risk score that quantifies the recent increase in predicted risk over the previous $k$ days, rather than relying solely on the current survival probability. Specifically, the risk score $R(t, k)$ at time $t$ is defined as the relative increase in predicted risk over the preceding $k$ days:
+\new{The early warning system is built on the survival curves predicted by the piece-wise Cox model for countries not used to fit it (leave-one-out cross-validation, section~\ref{sec:ews}).} The absolute survival probability at a single time point is not sufficient for issuing early warnings. At the observed RED transition time, several event countries still retained survival probabilities above 0.5, whereas some censored countries reached comparable or even lower survival probabilities by the end of the observation period\new{ (Figure~\ref{fig:curves})}. In contrast, countries that eventually transitioned to the RED stage generally exhibited a more rapid decline in survival probability over time. \upd{To suggest an early warning system, we therefore monitor, at each day $t$, the predicted probability that a country which has not reached RED yet reaches it within the next $h$ days,
 \begin{equation}
-R(t,k) = 1 - \frac{S(t)}{S(t-k)},
+P(t,h) = 1 - \frac{S(t+h)}{S(t)},
 \label{eq:risk}
 \end{equation}
-where $S(t)$ denotes the predicted survival probability at time $t$. A warning is issued whenever $R(t, k)$ exceeds a predefined threshold $T$.
+where $S(t)$ denotes the predicted survival probability at time $t$. Three alert levels of increasing severity are defined by decreasing horizons: the Advisory level monitors the probability of reaching RED within $h = 90$ days, the Watch level within $h = 60$ days and the Warning level within $h = 30$ days, so that the levels are ordered by the imminence of the predicted transition. A warning of a level is issued whenever its probability exceeds the threshold $T_\ell$ of that level. $P(t,h)$ uses the curve $S$ beyond day $t$, which is the model's prediction for the coming days; the outcome of the country is never used.}
 
 \begin{newtextblock}
 \paragraph{Methods on which the procedure builds.}
-The procedure combines several established methods. The risk score compares the predicted survival at two time points, in the spirit of dynamic prediction from survival models \citep{vanhouwelingen2007}. The warnings are evaluated as outbreak detection systems are, by their sensitivity (true positive rate), false-alarm rate and timeliness (lead time) \citep{kleinman2006,buckeridge2007}. Each alert threshold is fixed by a prespecified false-alarm rate, as clinical early warning scores are operated at a chosen specificity \citep{smith2013,henry2015}. This is the Neyman--Pearson paradigm of classification, which bounds the type I error while maximizing detection \citep{rigollet2011,tong2018}, and the threshold is the order statistic of split conformal prediction, which gives a finite-sample guarantee on the false-alarm rate \citep{vovk2005,lei2018,angelopoulos2023}. The window is chosen with a tolerance rule that keeps the simplest of nearly equivalent choices, similar to the one-standard-error rule \citep{hastie2009}, and the whole selection is evaluated by nested cross-validation \citep{varma2006,cawley2010} with bootstrap confidence intervals \citep{efron1993}.
+The procedure combines several established methods. \upd{The risk score is the conditional probability of an event within a fixed prediction window given survival up to the prediction time, as in dynamic prediction from survival models \citep{vanhouwelingen2007}.} The warnings are evaluated as outbreak detection systems are, by their sensitivity (true positive rate), false-alarm rate and timeliness (lead time) \citep{kleinman2006,buckeridge2007}. Each alert threshold is fixed by a prespecified false-alarm rate, as clinical early warning scores are operated at a chosen specificity \citep{smith2013,henry2015}. This is the Neyman--Pearson paradigm of classification, which bounds the type I error while maximizing detection \citep{rigollet2011,tong2018}, and the threshold is the order statistic of split conformal prediction, which gives a finite-sample guarantee on the false-alarm rate \citep{vovk2005,lei2018,angelopoulos2023}. The selection is evaluated by nested cross-validation \citep{varma2006,cawley2010} with bootstrap confidence intervals \citep{efron1993}.
 
 \paragraph{Outcome labels for the early warning system.}
 The survival curves use covariates up to the end of the study period (30 June 2022), at which date \upd{65} countries were censored. \upd{Three} of them reached RED in the following months: \upd{Micronesia, Guatemala and China}, between July and December 2022; no country reached RED after December 2022. Their predicted risk scores are among the highest of the censored countries. Counting a warning for these countries as a false alarm would penalize warnings that were in fact correct, and would raise the alert thresholds accordingly. For the selection and the evaluation of the early warning points, the outcome label is therefore read from the data extended to 31 December 2022, while the survival curves are left unchanged. These \upd{three} countries are treated as RED countries ($\delta_i = 1$) with their observed RED day $D_i$, but a warning can only be raised from their survival curve, that is, up to their censoring day $C_i$ (30 June 2022), and must still be issued at least $L$ days before $D_i$. For all other countries, $C_i = D_i$. With these labels, the evaluation comprises \upd{$n_1 = 132$} RED and $n_0 = 62$ non-RED countries. Only the outcome after the end of the study period is used in this way, never the covariates: a warning issued on day $t$ is judged by what happened after $t$, as it would be in prospective use. The regression results of section~\ref{sec:reg} and the survival curves are not affected by this labelling.
 
+\begin{updtextblock}
 \paragraph{Automatic selection of the early warning points.}
-The monitoring window $k$ and the thresholds of the three alert levels are selected automatically from the LOOCV survival curves. Let $i = 1, \dots, n$ index the countries, $\delta_i$ be the outcome label of country $i$ and $D_i$ its outcome time (its RED day if $\delta_i = 1$, its last day of follow-up if $\delta_i = 0$), $C_i \le D_i$ the last day of its survival curve (see the outcome labels above), and $S_i(t)$ its predicted survival curve, read as a step function with $S_i(u) = 1$ for $u \le 0$, so that $R_i(t,k)$ in \eqref{eq:risk} uses only the curve up to day $t$. Let $N_1$ and $N_0$ denote the $n_1$ RED and the $n_0$ non-RED countries, and $L$ a minimum lead time: a warning is useful only if it is issued at least $L$ days before the transition. The admissible days of country $i$ are
+The thresholds of the three alert levels are selected automatically from the LOOCV survival curves. Let $i = 1, \dots, n$ index the countries, $\delta_i$ be the outcome label of country $i$ and $D_i$ its outcome time (its RED day if $\delta_i = 1$, its last day of follow-up if $\delta_i = 0$), $C_i \le D_i$ the last day of its survival curve (see the outcome labels above), and $S_i(t)$ its predicted survival curve, read as a step function. Let $N_1$ and $N_0$ denote the $n_1$ RED and the $n_0$ non-RED countries, and $L$ a minimum lead time: a warning is useful only if it is issued at least $L$ days before the transition. The admissible days of country $i$ are
 \begin{equation}
 \mathcal{A}_i = \{\, t : 0 \le t \le \min(C_i,\; D_i - L\,\delta_i) \,\},
 \end{equation}
-and each country is summarized by its highest risk score over these days,
+and each country is summarized, for each level $\ell$ with horizon $h_\ell$, by its highest score over these days,
 \begin{equation}
-M_i(k) = \max_{t \in \mathcal{A}_i} R_i(t,k), \qquad M_i(k) = -\infty \text{ if } \mathcal{A}_i = \emptyset .
+M_{i\ell} = \max_{t \in \mathcal{A}_i} P_i(t,h_\ell), \qquad M_{i\ell} = -\infty \text{ if } \mathcal{A}_i = \emptyset .
 \end{equation}
 For a non-RED country, any warning during its follow-up is a false alarm; for a RED country, only warnings issued at least $L$ days before the transition are counted as detections. Each alert level $\ell \in \{\text{Advisory}, \text{Watch}, \text{Warning}\}$ is defined by a maximal false-alarm rate $\alpha_\ell$. Its threshold is an order statistic of the non-RED scores,
 \begin{equation}
-T_\ell(k) = M_{(r_\ell)}(k), \qquad r_\ell = \left\lceil (1-\alpha_\ell)(n_0+1) \right\rceil,
+T_\ell = M_{(r_\ell)\ell}, \qquad r_\ell = \left\lceil (1-\alpha_\ell)(n_0+1) \right\rceil,
 \end{equation}
-where $M_{(1)}(k) \le \dots \le M_{(n_0)}(k)$ are the sorted scores of the non-RED countries ($T_\ell(k) = +\infty$ if $r_\ell > n_0$). The scores $M_i(k)$ do not depend on $\alpha_\ell$: the rate only selects the rank of the threshold, and for a new non-RED country exchangeable with the $n_0$ countries used to set it, this choice guarantees that the probability of a false alarm does not exceed $\alpha_\ell$ \citep{vovk2005,lei2018,tong2018}. The true positive rate of level $\ell$ is $\mathrm{TPR}_\ell(k) = n_1^{-1}\,\#\{ i \in N_1 : M_i(k) > T_\ell(k)\}$, and the window is chosen to maximize the mean true positive rate of the three levels, $\overline{\mathrm{TPR}}(k)$:
+where $M_{(1)\ell} \le \dots \le M_{(n_0)\ell}$ are the sorted scores of the non-RED countries ($T_\ell = +\infty$ if $r_\ell > n_0$). The scores do not depend on $\alpha_\ell$: the rate only selects the rank of the threshold, and for a new non-RED country exchangeable with the $n_0$ countries used to set it, this choice guarantees that the probability of a false alarm does not exceed $\alpha_\ell$ \citep{vovk2005,lei2018,tong2018}. The true positive rate of level $\ell$ is $\mathrm{TPR}_\ell = n_1^{-1}\,\#\{ i \in N_1 : M_{i\ell} > T_\ell\}$. The early warning point of country $i$ at level $\ell$ is the first admissible day on which its score exceeds the threshold,
 \begin{equation}
-k^* = \min\left\{ k \in \mathcal{K} : \overline{\mathrm{TPR}}(k) \ge \max_{k' \in \mathcal{K}} \overline{\mathrm{TPR}}(k') - \varepsilon \right\},
-\end{equation}
-with $\mathcal{K} = \{7, \dots, 150\}$ days and a tolerance $\varepsilon = 0.01$, so that among windows with practically equal performance the shortest one is retained. The early warning point of country $i$ at level $\ell$ is then the first admissible day on which the risk score exceeds the threshold,
-\begin{equation}
-\tau_{i,\ell} = \min\{\, t \in \mathcal{A}_i : R_i(t,k^*) > T_\ell(k^*) \,\},
+\tau_{i,\ell} = \min\{\, t \in \mathcal{A}_i : P_i(t,h_\ell) > T_\ell \,\},
 \end{equation}
 and its lead time is $D_i - \tau_{i,\ell} \ge L$. The average lead time (ALT) of a level is the mean lead time over the detected RED countries.
 
-Because the thresholds and the window are selected on the same curves, their performance on these curves is optimistic. The selection rule was therefore evaluated by stratified nested 5-fold cross-validation \citep{varma2006}: in each outer fold, $k^*$ and the three thresholds were selected on the training countries only and then applied once to the held-out countries; the results of the five held-out folds were pooled, and 95\% confidence intervals were obtained from 2000 bootstrap resamples of countries \citep{efron1993}. The final rule reported for practical use is obtained by applying the same selection to all \upd{194} countries. The whole procedure is summarized in Algorithm~\ref{alg:ews}. We used false-alarm rates of 30\% (Advisory), 15\% (Watch) and 10\% (Warning), and report two minimum lead times, $L = 30$ and $L = 15$ days.
+Because the thresholds are selected on the same curves as those on which they are evaluated, their performance on these curves is optimistic. The selection rule was therefore evaluated by stratified nested 5-fold cross-validation \citep{varma2006}: in each outer fold, the three thresholds were selected on the training countries only and then applied once to the held-out countries; the results of the five held-out folds were pooled, and 95\% confidence intervals were obtained from 2000 bootstrap resamples of countries \citep{efron1993}. The final rule reported for practical use is obtained by applying the same selection to all 194 countries. The whole procedure is summarized in Algorithm~\ref{alg:ews}. We used false-alarm rates of 30\% (Advisory), 15\% (Watch) and 10\% (Warning), and report two minimum lead times, $L = 30$ and $L = 15$ days.
 
 \begin{algorithm}[H]
 \caption{Automatic selection of the early warning points}
 \label{alg:ews}
 \begin{algorithmic}[1]
-\State \textbf{Input:} LOOCV survival curves $S_i$ up to day $C_i$, outcome time $D_i$ and label $\delta_i$ (observed until 31/12/2022), $i = 1,\dots,n$; rates $\alpha_\ell$; lead time $L$; windows $\mathcal{K}$; tolerance $\varepsilon$
-\Function{Scores}{$\mathcal{K}, L$}
-\For{each country $i$ and each $k \in \mathcal{K}$}
-\State $M_i(k) \gets \max_{t \in \mathcal{A}_i} \left(1 - S_i(t)/S_i(t-k)\right)$ \Comment{$-\infty$ if $\mathcal{A}_i$ is empty}
+\State \textbf{Input:} LOOCV survival curves $S_i$ up to day $C_i$, outcome time $D_i$ and label $\delta_i$ (observed until 31/12/2022), $i = 1,\dots,n$; rates $\alpha_\ell$ and horizons $h_\ell$; lead time $L$
+\Function{Scores}{$L$}
+\For{each country $i$ and each level $\ell$}
+\State $M_{i\ell} \gets \max_{t \in \mathcal{A}_i} \left(1 - S_i(t+h_\ell)/S_i(t)\right)$ \Comment{$-\infty$ if $\mathcal{A}_i$ is empty}
 \EndFor
 \EndFunction
 \Function{SelectRule}{$M$, countries}
-\For{each $k \in \mathcal{K}$ and each level $\ell$}
-\State $T_\ell(k) \gets$ the $\lceil (1-\alpha_\ell)(n_0+1) \rceil$-th smallest $M_i(k)$ of the non-RED countries
-\State $\mathrm{TPR}_\ell(k) \gets$ share of RED countries with $M_i(k) > T_\ell(k)$
+\For{each level $\ell$}
+\State $T_\ell \gets$ the $\lceil (1-\alpha_\ell)(n_0+1) \rceil$-th smallest $M_{i\ell}$ of the non-RED countries
 \EndFor
-\State $k^* \gets$ smallest $k$ with $\overline{\mathrm{TPR}}(k) \ge \max_{k'} \overline{\mathrm{TPR}}(k') - \varepsilon$
-\State \Return $k^*$, $\{T_\ell(k^*)\}_\ell$
+\State \Return $\{T_\ell\}_\ell$
 \EndFunction
-\State $M \gets$ \Call{Scores}{$\mathcal{K}, L$} \Comment{each $M_i(k)$ uses only the curve of country $i$}
+\State $M \gets$ \Call{Scores}{$L$} \Comment{each $M_{i\ell}$ uses only the curve of country $i$}
 \For{each outer fold $f$ of a stratified 5-fold split}
-\State $(k_f, T_f) \gets$ \Call{SelectRule}{$M$, training countries of $f$}
-\State issue warnings $\tau_{i,\ell}$ for the held-out countries of $f$ with $(k_f, T_f)$
+\State $T_f \gets$ \Call{SelectRule}{$M$, training countries of $f$}
+\State issue warnings $\tau_{i,\ell}$ for the held-out countries of $f$ with $T_f$
 \EndFor
 \State pool the held-out warnings: TPR, FPR and ALT per level; 95\% CI by bootstrap over countries
-\State $(k^*, T^*) \gets$ \Call{SelectRule}{$M$, all countries} \Comment{final rule}
+\State $T^* \gets$ \Call{SelectRule}{$M$, all countries} \Comment{final rule}
 \end{algorithmic}
 \end{algorithm}
 
-\begin{updtextblock}
-\paragraph{Alternative definitions of the alert levels.}
-Two variants of the procedure were evaluated in the same way (same false-alarm rates, thresholds $T_\ell$ set by the same order statistic, same nested cross-validation).
-\begin{enumerate}
-\item \emph{One window per level.} Instead of one window shared by the three levels, each level has its own window, chosen with the same tolerance rule on its own detection rate,
-\begin{equation}
-k_\ell^* = \min\left\{ k \in \mathcal{K} : \mathrm{TPR}_\ell(k) \ge \max_{k' \in \mathcal{K}} \mathrm{TPR}_\ell(k') - \varepsilon \right\},
-\end{equation}
-and level $\ell$ is reached when $R_i(t, k_\ell^*) > T_\ell(k_\ell^*)$.
-\item \emph{Prediction horizon per level.} Instead of the past increase of the risk, each level monitors the predicted probability of reaching RED within a fixed horizon $h_\ell$, given that the country has not reached it at day $t$,
-\begin{equation}
-P_i(t, h) = 1 - \frac{S_i(t+h)}{S_i(t)},
-\label{eq:horizon}
-\end{equation}
-with $h = 90$ days for the Advisory level, $h = 60$ days for the Watch level and $h = 30$ days for the Warning level, so that the levels are ordered by the imminence of the predicted transition and no window has to be selected. The score $M_i$ of a country is then $\max_{t \in \mathcal{A}_i} P_i(t, h_\ell)$ and the threshold is set as above. $P_i(t, h)$ uses the curve $S_i$ beyond $t$, which is the model's prediction for the coming days; the outcome of the country is never used.
-\end{enumerate}
-In the piece-wise Cox model, each time-dependent covariate enters every stage through its summary over the whole stage (maximum of the cumulative tests and vaccination, mean of the stringency index, section~\ref{sec:cox}). A survival curve built from these summaries therefore uses, at day $t$, covariate values that are only observed after $t$. All definitions were thus also evaluated with \emph{covariates known at day $t$}: at each day $t$, the summaries are computed from the days up to $t$ only (the summary of the current stage is updated every day, and a stage that has not been reached yet takes the last value of the previous one), and $R_i(t,k)$ and $P_i(t,h)$ are computed from the curve predicted with these summaries. The fitted model is the same; only the covariates used for the prediction at day $t$ change, as they would in prospective use.
+\paragraph{Covariates known at the time of the warning.}
+In the piece-wise Cox model, each time-dependent covariate enters every stage through its summary over the whole stage (maximum of the cumulative tests and vaccination, mean of the stringency index, section~\ref{sec:cox}). A survival curve built from these summaries therefore uses, at day $t$, covariate values that are only observed after $t$. The procedure was thus also evaluated with \emph{covariates known at day $t$}: at each day $t$, the summaries are computed from the days up to $t$ only (the summary of the current stage is updated every day, and a stage that has not been reached yet takes the last value of the previous one), and $P_i(t,h)$ is computed from the curve predicted with these summaries. The fitted model is the same; only the covariates used for the prediction at day $t$ change, as they would in prospective use.
 \end{updtextblock}
 \end{newtextblock}
 
@@ -342,91 +322,68 @@ To demonstrate the practical utility of the proposed method, we developed an ear
 
 The proposed piece-wise Cox model demonstrates good predictive performance, as reflected by a C-index of \upd{0.83 (0.832)} and the clear separation between the predicted survival curves of event and censored countries. \new{The early warning points were selected from these curves by the procedure of section~\ref{sec:ewsmethod}.}
 
-\paragraph{Performance of the early warning system.}
 \begin{updtextblock}
-Figure~\ref{fig:tprk}a shows the detection rate of each level as a function of the window $k$ when the thresholds are set on all countries. The curves are flat: the mean detection rate varies only between 0.38 and 0.41 for windows from 7 to 150 days, and the tolerance rule retains the shortest window, $k^* = 7$ days for $L = 30$ ($k^* = 8$ days for $L = 15$). The final rule therefore monitors the increase of the predicted risk over the previous week, and the three early warning points are reached when this increase exceeds 0.025 (Advisory), 0.049 (Watch) and 0.056 (Warning). Table~\ref{tab:ews} reports the performance of these levels on held-out countries.
+\paragraph{Performance of the early warning system.}
+Figure~\ref{fig:tprk}a shows, for each level, the highest predicted probability of reaching RED within its horizon over the admissible days, for the RED and the non-RED countries, with the thresholds selected on all countries. Most non-RED countries never exceed a predicted probability of 0.1 within 90 days, whereas the RED countries are spread over the whole range. The three early warning points are reached when the predicted probability of reaching RED exceeds 0.106 within 90 days (Advisory), 0.170 within 60 days (Watch) and 0.135 within 30 days (Warning). The Warning threshold is lower than the Watch threshold because it applies to a shorter horizon: a probability of 0.135 of reaching RED within 30 days is reached later than a probability of 0.170 within 60 days, and is exceeded by fewer non-RED countries. These thresholds do not depend on the minimum lead time, which only changes the days on which RED countries can be warned. Table~\ref{tab:ews} reports the performance of these levels on held-out countries.
 
 \begin{table}[H]
 \centering
-\caption{Performance of the early warning system in nested 5-fold cross-validation (held-out countries pooled; 95\% bootstrap confidence intervals in brackets). Outcome observed until 31 December 2022: 132 RED and 62 non-RED countries. Final rule selected on all 194 countries: $k^* = 7$ days, thresholds 0.025 (Advisory), 0.049 (Watch) and 0.056 (Warning) for $L = 30$; $k^* = 8$ days, thresholds 0.035, 0.066 and 0.077 for $L = 15$.}
+\caption{Performance of the early warning system in nested 5-fold cross-validation (held-out countries pooled; 95\% bootstrap confidence intervals in brackets). Outcome observed until 31 December 2022: 132 RED and 62 non-RED countries. Final rule selected on all 194 countries: thresholds 0.106 (Advisory, $h = 90$ days), 0.170 (Watch, $h = 60$ days) and 0.135 (Warning, $h = 30$ days) with full-stage covariates; 0.223, 0.357 and 0.311 with covariates known at day $t$.}
 \label{tab:ews}
 \small
-\begin{adjustbox}{max width=\textwidth}\begin{tabular}{llccc}
+\begin{adjustbox}{max width=\textwidth}\begin{tabular}{lllccc}
 \toprule
-Minimum lead time & Level (false-alarm rate $\alpha_\ell$) & TPR (\%) & FPR (\%) & ALT (days)\\
+Covariates & Minimum lead time & Level (horizon, false-alarm rate $\alpha_\ell$) & TPR (\%) & FPR (\%) & ALT (days)\\
 \midrule
-\multirow{3}{*}{$L = 30$ days} & Advisory (30\%) & 56.8 (48.1--65.1) & 30.6 (19.0--42.2) & 139 (122--158)\\
- & Watch (15\%) & 35.6 (27.4--44.2) & 12.9 (5.4--22.2) & 123 (101--149)\\
- & Warning (10\%) & 31.1 (23.1--39.0) & 9.7 (3.0--17.4) & 119 (94--148)\\
+\multirow{6}{*}{Full-stage} & \multirow{3}{*}{$L = 30$ days} & Advisory (90 days, 30\%) & 81.1 (74.4--87.5) & 30.6 (19.6--42.4) & 179 (161--197)\\
+ &  & Watch (60 days, 15\%) & 62.9 (54.6--71.3) & 12.9 (5.1--22.2) & 129 (113--148)\\
+ &  & Warning (30 days, 10\%) & 50.0 (41.4--58.6) & 9.7 (3.0--17.4) & 104 (86--126)\\
+\cmidrule{2-6}
+ & \multirow{3}{*}{$L = 15$ days} & Advisory (90 days, 30\%) & 81.8 (75.4--88.3) & 30.6 (19.6--42.4) & 177 (160--196)\\
+ &  & Watch (60 days, 15\%) & 65.2 (56.9--73.3) & 12.9 (5.1--22.2) & 125 (108--144)\\
+ &  & Warning (30 days, 10\%) & 56.8 (48.1--65.4) & 9.7 (3.0--17.4) & 94 (77--114)\\
 \midrule
-\multirow{3}{*}{$L = 15$ days} & Advisory (30\%) & 63.6 (55.4--72.0) & 29.0 (17.6--40.4) & 126 (109--143)\\
- & Watch (15\%) & 44.7 (36.4--53.5) & 11.3 (4.1--20.0) & 98 (78--120)\\
- & Warning (10\%) & 40.2 (31.9--48.3) & 9.7 (3.0--17.4) & 96 (73--122)\\
+\multirow{6}{*}{Known at day $t$} & \multirow{3}{*}{$L = 30$ days} & Advisory (90 days, 30\%) & 80.3 (73.1--86.5) & 29.0 (18.0--40.9) & 236 (207--265)\\
+ &  & Watch (60 days, 15\%) & 55.3 (47.1--63.7) & 16.1 (7.5--25.5) & 178 (145--216)\\
+ &  & Warning (30 days, 10\%) & 33.3 (25.4--41.8) & 9.7 (3.1--17.6) & 164 (129--203)\\
+\cmidrule{2-6}
+ & \multirow{3}{*}{$L = 15$ days} & Advisory (90 days, 30\%) & 81.8 (75.0--88.0) & 29.0 (18.0--40.9) & 232 (202--262)\\
+ &  & Watch (60 days, 15\%) & 59.8 (51.7--68.2) & 16.1 (7.5--25.5) & 166 (135--204)\\
+ &  & Warning (30 days, 10\%) & 39.4 (30.7--48.0) & 9.7 (3.1--17.6) & 142 (110--181)\\
 \bottomrule
 \end{tabular}\end{adjustbox}
 \end{table}
 
-With a minimum lead time of 30 days, the Advisory level, which prioritizes early detection, detects 57\% of the RED transitions on average 139 days in advance, at the cost of a false-alarm rate of 31\%. The Watch level detects 36\% of the transitions 123 days in advance with 13\% false alarms, and the Warning level, which prioritizes warning reliability, raises false alarms for 10\% of the non-RED countries and still detects 31\% of the transitions, 119 days in advance. Reducing the minimum lead time to 15 days increases the detection rates of the three levels to 64\%, 45\% and 40\% with similar false-alarm rates (29\%, 11\% and 10\%), at the price of shorter lead times (126, 98 and 96 days). The observed false-alarm rates stay close to the prespecified rates, although their confidence intervals are wide because each outer fold contains only 12 or 13 non-RED countries (Figure~\ref{fig:tprk}b). The three countries that reached RED after June 2022 (Micronesia, Guatemala and China) were warned at all three levels, 91 to 441 days before their transition. Only one RED country, Kiribati, turned RED within its first 30 days (day 9) and can never be warned in advance, for either minimum lead time; of the five other such countries of the previous analysis, four (Andorra, Cook Islands, Niue and San Marino) are excluded as territories with fewer than 100,000 inhabitants, and the RED date of the fifth (Estonia) was corrected.
+With a minimum lead time of 30 days, the Advisory level, which prioritizes early detection, detects 81\% of the RED transitions on average 179 days in advance, at the cost of a false-alarm rate of 31\%. The Watch level provides a more balanced trade-off, detecting 63\% of the transitions 129 days in advance with 13\% false alarms. The Warning level prioritizes warning reliability: it raises false alarms for 10\% of the non-RED countries and still detects 50\% of the transitions, 104 days in advance. Reducing the minimum lead time to 15 days increases the detection rates of the three levels to 82\%, 65\% and 57\% with the same false-alarm rates, at the price of slightly shorter lead times (177, 125 and 94 days). The observed false-alarm rates stay close to the prespecified rates, although their confidence intervals are wide because each outer fold contains only 12 or 13 non-RED countries (Figure~\ref{fig:tprk}b). The three levels escalate in time: for the 71 RED countries warned at the three levels ($L = 30$), the Watch alert follows the Advisory alert after a median of 51 days and the Warning alert follows the Watch alert after a median of 30 days, and two levels are reached on the same day for only one of them. The three countries that reached RED after June 2022 (Micronesia, Guatemala and China) were warned at all three levels, 100 to 531 days before their transition. Only one RED country, Kiribati, turned RED within its first 30 days (day 9) and can never be warned in advance, for either minimum lead time.
 
-Compared with the previous analysis of 230 countries and territories ($k^* = 29$ days; detection rates of 60\%, 51\% and 41\% for $L = 30$), the detection rates of the Watch and Warning levels are lower. With a one-week window, the Watch and Warning thresholds are close (0.049 and 0.056), and a sharp increase of the predicted risk usually exceeds both on the same day: among the RED countries detected at the three levels, the Watch and Warning alerts are issued on the same day for 73\% of them ($L = 30$), so that the three levels add little to each other.
-
-\paragraph{Alternative definitions of the alert levels.}
-Table~\ref{tab:ewssettings} compares the shared window with the two alternatives of section~\ref{sec:ewsmethod}, with full-stage covariates (as in the survival curves of Figure~\ref{fig:curves}) and with covariates known at day $t$. Choosing a window per level changes little: the Advisory level keeps the one-week window, and the Watch and Warning levels, with windows of 50 and 36 days, detect 35\% and 33\% of the transitions ($L = 30$), against 36\% and 31\% with the shared window. The prediction horizons give the largest improvement: at the same false-alarm rates, the Advisory (90 days), Watch (60 days) and Warning (30 days) levels detect 81\%, 63\% and 50\% of the transitions ($L = 30$; 82\%, 65\% and 57\% for $L = 15$), that is 19 to 27 percentage points more than the shared window, and the confidence intervals of the two definitions do not overlap for any of the three levels (Figure~\ref{fig:tprk}b). The horizon levels are also better separated in time: the median gaps between the Advisory and Watch alerts and between the Watch and Warning alerts are 51 and 30 days, and the alerts of two levels fall on the same day for only 1\% of the countries. With covariates known at day $t$, the horizon levels still detect 80\%, 55\% and 33\% of the transitions ($L = 30$), with longer lead times (236, 178 and 164 days), whereas the shared window detects 65\%, 38\% and 26\%. The gain of the horizon definition is therefore not due to the covariate values observed after day $t$.
-
-\begin{table}[H]
-\centering
-\caption{Nested 5-fold cross-validation of the three definitions of the alert levels (held-out countries pooled; outcome observed until 31 December 2022). Window or horizon: final rule selected on all 194 countries. TPR, FPR and ALT are given for the Advisory / Watch / Warning levels (false-alarm rates 30\%, 15\% and 10\%).}
-\label{tab:ewssettings}
-\small
-\begin{adjustbox}{max width=\textwidth}\begin{tabular}{clllccc}
-\toprule
-$L$ & Definition & Covariates & Window $k$ / horizon $h$ (days) & TPR (\%) & FPR (\%) & ALT (days)\\
-\midrule
-30 & 1. Shared window $k$ & full-stage covariates & 7 & 56.8 / 35.6 / 31.1 & 30.6 / 12.9 / 9.7 & 139 / 123 / 119\\
-30 & 2. Window $k_\ell$ per level & full-stage covariates & 7 / 50 / 36 & 59.1 / 34.8 / 33.3 & 29.0 / 12.9 / 9.7 & 134 / 123 / 114\\
-30 & 3. Horizon $h_\ell$ & full-stage covariates & 90 / 60 / 30 & 81.1 / 62.9 / 50.0 & 30.6 / 12.9 / 9.7 & 179 / 129 / 104\\
-\midrule
-30 & 1. Shared window $k$ & covariates known at $t$ & 7 & 65.2 / 37.9 / 25.8 & 29.0 / 14.5 / 9.7 & 209 / 204 / 177\\
-30 & 2. Window $k_\ell$ per level & covariates known at $t$ & 43 / 43 / 106 & 65.9 / 38.6 / 28.8 & 29.0 / 14.5 / 9.7 & 207 / 209 / 203\\
-30 & 3. Horizon $h_\ell$ & covariates known at $t$ & 90 / 60 / 30 & 80.3 / 55.3 / 33.3 & 29.0 / 16.1 / 9.7 & 236 / 178 / 164\\
-\midrule\midrule
-15 & 1. Shared window $k$ & full-stage covariates & 8 & 63.6 / 44.7 / 40.2 & 29.0 / 11.3 / 9.7 & 126 / 98 / 96\\
-15 & 2. Window $k_\ell$ per level & full-stage covariates & 8 / 8 / 12 & 63.6 / 44.7 / 40.2 & 29.0 / 11.3 / 9.7 & 125 / 101 / 99\\
-15 & 3. Horizon $h_\ell$ & full-stage covariates & 90 / 60 / 30 & 81.8 / 65.2 / 56.8 & 30.6 / 12.9 / 9.7 & 177 / 125 / 94\\
-\midrule
-15 & 1. Shared window $k$ & covariates known at $t$ & 7 & 68.9 / 40.2 / 28.8 & 29.0 / 14.5 / 9.7 & 198 / 178 / 171\\
-15 & 2. Window $k_\ell$ per level & covariates known at $t$ & 7 / 43 / 106 & 69.7 / 42.4 / 33.3 & 29.0 / 14.5 / 9.7 & 201 / 187 / 178\\
-15 & 3. Horizon $h_\ell$ & covariates known at $t$ & 90 / 60 / 30 & 81.8 / 59.8 / 39.4 & 29.0 / 16.1 / 9.7 & 232 / 166 / 142\\
-\bottomrule
-\end{tabular}\end{adjustbox}
-\end{table}
+When the covariates are restricted to those known at the day of the warning, the Advisory level detects as many transitions (80\% for $L = 30$, with 29\% false alarms), and the Watch and Warning levels detect 55\% and 33\% of them with false-alarm rates of 16\% and 10\%. The lead times are longer (236, 178 and 164 days). The performance of the system is therefore not due to the covariate values observed after the day of the warning, although the shortest horizon benefits most from them. Together, these three alert levels provide a flexible warning framework that allows decision-makers to select an appropriate level of intervention according to their operational requirements.
 \end{updtextblock}
 
 \begin{figure}[H]
 \centering
 \begin{subfigure}{\textwidth}\centering
-\includegraphics[width=0.95\textwidth]{fig_tpr_vs_k_pop100k.png}
-\caption{\new{Detection rate (TPR) of each level against the window $k$, thresholds set on all \upd{194} countries.}}
+\includegraphics[width=0.95\textwidth]{fig_horizon_scores_pop100k.png}
+\caption{\upd{Highest predicted probability of reaching RED within the horizon of each level over the admissible days ($L = 30$ days, full-stage covariates), for the RED and non-RED countries; dashed lines: thresholds selected on all 194 countries.}}
 \end{subfigure}
 \begin{subfigure}{\textwidth}\centering
-\includegraphics[width=0.95\textwidth]{fig_nested_cv_performance_pop100k.png}
-\caption{\new{TPR (left) and FPR (right) on held-out countries in nested cross-validation, with 95\% bootstrap intervals; dotted lines: prespecified false-alarm rates.}\upd{ Top: $L = 30$ days; bottom: $L = 15$ days. Definitions of the levels: 1, shared window; 2, one window per level; 3, prediction horizons of 90, 60 and 30 days; with full-stage covariates or with covariates known at day $t$ (no look-ahead).}}
+\includegraphics[width=0.95\textwidth]{fig_horizon_nested_cv_pop100k.png}
+\caption{\new{TPR (left) and FPR (right) on held-out countries in nested cross-validation, with 95\% bootstrap intervals; dotted lines: prespecified false-alarm rates.}}
 \end{subfigure}
 \caption{\new{Automatic selection and performance of the early warning system.}}
 \label{fig:tprk}
 \end{figure}
 
-Figure~\ref{fig:examples} illustrates the operation of the proposed warning system using \new{Japan} as an example. \upd{Japan reached RED on day 751 after its first reported case (late January 2022). Its predicted survival curve declines slowly during the first stage of the pandemic and falls sharply after the change point (day 621). With the shared one-week window, the three alerts are issued on the same day, day 639 (early October 2021), 112 days before the transition, when the weekly increase of the predicted risk exceeds the three thresholds at once. With the prediction horizons, the Advisory alert is issued on day 549 (early July 2021), when the predicted probability of reaching RED within 90 days exceeds 0.106, the Watch alert on day 600 (late August 2021) and the Warning alert on day 630 (late September 2021), that is, 202, 151 and 121 days before the transition. In practice, the Advisory level signals that the risk has started to rise and calls for closer monitoring and preparedness; the Watch level, reached after a further rise, supports targeted measures such as reinforced testing and vaccination; and the Warning level, the most reliable of the three, marks an imminent transition that justifies stronger interventions. The horizon definition gives these three steps in succession, whereas with the shared window they coincide for Japan.}
+Figure~\ref{fig:examples} illustrates the operation of the proposed warning system using \new{Japan} as an example. \upd{Japan reached RED on day 751 after its first reported case (late January 2022). The Advisory alert is issued on day 549 (early July 2021), when the predicted probability of reaching RED within 90 days exceeds 0.106, the Watch alert on day 600 (late August 2021) and the Warning alert on day 630 (late September 2021), that is, 202, 151 and 121 days before the transition. The three levels are reached about seven weeks and one month apart, as the predicted transition becomes more imminent; the survival curve of Japan falls sharply shortly after the change point (day 621), which the 90-day horizon anticipates first. In practice, the Advisory level signals that the risk has started to rise and calls for closer monitoring and preparedness; the Watch level, reached after a further rise, supports targeted measures such as reinforced testing and vaccination; and the Warning level, the most reliable of the three, marks an imminent transition that justifies stronger interventions.}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.7\textwidth]{fig9_examples_pop100k.png}
-\caption{Example of early warning system for country \new{Japan. Top: predicted survival curve with the Advisory (blue), Watch (yellow) and Warning (green) alert days and the RED transition (red cross)}\upd{; circles: shared window (definition 1), squares: prediction horizons (definition 3). Middle: risk score $R(t, 7)$ with the three thresholds (dashed lines). Bottom: predicted probabilities of reaching RED within 90, 60 and 30 days, $P(t, h)$, with the thresholds of the corresponding levels. The dotted vertical line marks 30 days before the transition.}}
+\includegraphics[width=0.7\textwidth]{fig9_examples_horizon_pop100k.png}
+\caption{Example of early warning system for country \new{Japan. Top: predicted survival curve with the Advisory (blue), Watch (yellow) and Warning (green) alert days and the RED transition (red cross).}\upd{ Bottom: predicted probabilities of reaching RED within 90, 60 and 30 days, $P(t, h)$, with the thresholds of the corresponding levels (dashed lines); the dotted vertical line marks 30 days before the transition.}}
 \label{fig:examples}
 \end{figure}
 
 \section{Conclusion and discussion}
-Even if the COVID-19 pandemic's worst episodes have been controlled, but the disease is still undergoing complexity worldwide. As a result, managing a global health crisis, highlighting the necessity for timely and effective decision-making remain highlighted issues for every countries and territories. This study aimed to model the duration of reaching the RED risk level, as defined by the COVID-19 Risk Level Dashboard, across \upd{194} countries and territories. We started by providing a comprehensive survival dataset that was compiled from multiple open sources. This research contributes novel insights into the dynamics of pandemic escalation by integrating survival analysis techniques with advanced machine learning methods. The results confirms that \new{median age, pandemic start-date, number of vaccinated citizens\upd{, democracy group and income group}} are the key factors that influence the time for countries to reach critical risk levels. The application of the piece-wise Cox model, which effectively addressed the challenges of time-dependent covariates and effects, revealed that higher vaccination rates delayed the progression to red-level classifications\new{ during the first \upd{20} months after the first reported case, and identified, through its optimal cutting point, two distinct stages of the pandemic}. Building upon the predicted survival curves, we further developed an early warning system that provides timely alerts for countries at elevated risk of transitioning to the RED stage. The proposed dynamic risk score captures recent changes in predicted risk, enabling early detection while balancing warning lead time against false alarms. \new{The monitoring window and the three early warning points are found automatically from the data under prespecified false-alarm rates, as is done for clinical early warning scores operated at a fixed specificity \citep{henry2015}, and their performance was estimated on countries not used to find them. \upd{With a window of 7 days, the Advisory, Watch and Warning levels detected 57\%, 36\% and 31\% of the RED transitions at least 30 days in advance, on average 119 to 139 days before the transition, with false-alarm rates (31\%, 13\% and 10\%) close to the prespecified rates; requiring only 15 days of lead time raised the detection rates to 64\%, 45\% and 40\%. Defining the levels by the predicted probability of reaching RED within 90, 60 and 30 days detected 81\%, 63\% and 50\% of the transitions at the same false-alarm rates, and 80\%, 55\% and 33\% when only the covariates known at the time of the warning are used. As illustrated by Japan, with this definition the three levels escalate progressively as the transition approaches, giving decision-makers successive opportunities to prepare, reinforce and finally enact interventions well before a country reaches the RED level.}} Since the weakness of timely prediction only shows on the events regardless of statistical models, we hypothesize that the defined survival data may inadequately capture the underlying information. This limitation is plausible, since the study models the event as the first instance a country or territory reaches the red level during the pandemic. However, a country or territory might reach the red level several times during the pandemic. Therefore, the first event modeling can leak information. This paper suggested a straightforward initialization approach, but the study should be extended to cover recurrent events. As a result, survival models with recurrent events would be a considerable extension. Additionally, the dataset has missing data at both early and late times, which leads to poor predictions for events of both short and long duration. This problem was thoroughly investigated, and it was determined that the missing data was not caused by the data collecting process but rather did not exist or be captured in reality. \new{Restricting the study period to June 2022 removes most of the late-time missingness, since almost no country reached RED and the covariates were rarely reported afterwards.} \upd{The RED threshold of 250 daily cases per million is also less meaningful for very small territories, where a handful of cases is enough to reach it, and the WHO-based case series contain a few reporting artefacts; we therefore excluded the territories with fewer than 100,000 inhabitants and corrected the RED dates that were caused by such artefacts. A per-capita threshold that accounts for the population size would allow these territories to be studied.} Consequently, an extended model with frailties to handle unobserved effects should be also considerable. Furthermore, because the analysis was limited to a particular collection of variables, it might have missed other contextual elements that could be the key of interest and be included in the future dataset, like healthcare infrastructure or COVID-19 variants.
+Even if the COVID-19 pandemic's worst episodes have been controlled, but the disease is still undergoing complexity worldwide. As a result, managing a global health crisis, highlighting the necessity for timely and effective decision-making remain highlighted issues for every countries and territories. This study aimed to model the duration of reaching the RED risk level, as defined by the COVID-19 Risk Level Dashboard, across \upd{194} countries and territories. We started by providing a comprehensive survival dataset that was compiled from multiple open sources. This research contributes novel insights into the dynamics of pandemic escalation by integrating survival analysis techniques with advanced machine learning methods. The results confirms that \new{median age, pandemic start-date, number of vaccinated citizens\upd{, democracy group and income group}} are the key factors that influence the time for countries to reach critical risk levels. The application of the piece-wise Cox model, which effectively addressed the challenges of time-dependent covariates and effects, revealed that higher vaccination rates delayed the progression to red-level classifications\new{ during the first \upd{20} months after the first reported case, and identified, through its optimal cutting point, two distinct stages of the pandemic}. Building upon the predicted survival curves, we further developed an early warning system that provides timely alerts for countries at elevated risk of transitioning to the RED stage. \upd{The proposed risk score, the predicted probability of reaching RED within a given horizon, enables early detection while balancing warning lead time against false alarms.} \new{\upd{The} three early warning points are found automatically from the data under prespecified false-alarm rates, as is done for clinical early warning scores operated at a fixed specificity \citep{henry2015}, and their performance was estimated on countries not used to find them. \upd{With horizons of 90, 60 and 30 days, the Advisory, Watch and Warning levels detected 81\%, 63\% and 50\% of the RED transitions at least 30 days in advance, on average 104 to 179 days before the transition, with false-alarm rates (31\%, 13\% and 10\%) close to the prespecified rates; requiring only 15 days of lead time raised the detection rates to 82\%, 65\% and 57\%, and using only the covariates known at the time of the warning still detected 80\%, 55\% and 33\% of the transitions. As illustrated by Japan, the three levels escalate progressively as the transition approaches, giving decision-makers successive opportunities to prepare, reinforce and finally enact interventions well before a country reaches the RED level.}} Since the weakness of timely prediction only shows on the events regardless of statistical models, we hypothesize that the defined survival data may inadequately capture the underlying information. This limitation is plausible, since the study models the event as the first instance a country or territory reaches the red level during the pandemic. However, a country or territory might reach the red level several times during the pandemic. Therefore, the first event modeling can leak information. This paper suggested a straightforward initialization approach, but the study should be extended to cover recurrent events. As a result, survival models with recurrent events would be a considerable extension. Additionally, the dataset has missing data at both early and late times, which leads to poor predictions for events of both short and long duration. This problem was thoroughly investigated, and it was determined that the missing data was not caused by the data collecting process but rather did not exist or be captured in reality. \new{Restricting the study period to June 2022 removes most of the late-time missingness, since almost no country reached RED and the covariates were rarely reported afterwards.} \upd{The RED threshold of 250 daily cases per million is also less meaningful for very small territories, where a handful of cases is enough to reach it, and the WHO-based case series contain a few reporting artefacts; we therefore excluded the territories with fewer than 100,000 inhabitants and corrected the RED dates that were caused by such artefacts. A per-capita threshold that accounts for the population size would allow these territories to be studied.} Consequently, an extended model with frailties to handle unobserved effects should be also considerable. Furthermore, because the analysis was limited to a particular collection of variables, it might have missed other contextual elements that could be the key of interest and be included in the future dataset, like healthcare infrastructure or COVID-19 variants.
 
 
 \section*{Data and code availability}
@@ -856,30 +813,30 @@ People vaccinated: period 4 & 24.41 (23.98 -- 24.83) & 65.92 (64.74 -- 67.09) & 
 \begin{newtextblock}
 \subsection{Nested cross-validation of the early warning system}\label{sec:nestedcv}
 \begin{updtextblock}
-Table~\ref{tab:folds} gives the window $k$ selected in each outer fold of the nested cross-validation (shared window, full-stage covariates) and the detection and false-alarm rates of the Warning level on the held-out countries of that fold (outcome observed until 31 December 2022). The selected window varies between folds (from 8 to 50 days with $L = 30$, 7 or 8 days with $L = 15$) because the detection rate is almost flat in $k$ (Figure~\ref{fig:tprk}a). The false-alarm rate of the Warning level is 0\% in three folds and 38.5\% (5 of 13 non-RED countries) in fold 3, which illustrates the variability of the false-alarm rate on 12 or 13 non-RED countries; pooled over the five folds it is 9.7\%.
-\end{updtextblock}
+Table~\ref{tab:folds} gives the thresholds selected in each outer fold of the nested cross-validation (full-stage covariates, $L = 30$ days) and the detection and false-alarm rates of the three levels on the held-out countries of that fold (outcome observed until 31 December 2022). The thresholds are stable across folds except in fold 3, whose held-out countries include several non-RED countries with a high predicted risk, so that its training countries give lower thresholds and its false-alarm rates are higher (38.5\% for the Watch and Warning levels, 5 of 13 non-RED countries). This illustrates the variability of the false-alarm rate estimated on 12 or 13 non-RED countries; pooled over the five folds, the false-alarm rates are 30.6\%, 12.9\% and 9.7\%.
 
 \begin{table}[H]
 \centering
-\caption{Window selected in each outer fold and Warning level on the held-out countries of the fold (\upd{38--39 countries per fold: 26--27 RED, 12--13 non-RED}; outcome observed until 31 December 2022).}
+\caption{Thresholds selected in each outer fold and performance on the held-out countries of the fold (full-stage covariates, $L = 30$ days; outcome observed until 31 December 2022).}
 \label{tab:folds}
 \small
-\begin{adjustbox}{max width=\textwidth}\begin{tabular}{ccccc}
+\begin{adjustbox}{max width=\textwidth}\begin{tabular}{cccccccc}
 \toprule
-Outer fold & $L = 30$: $k$ & $L = 30$: Warning TPR / FPR (\%) & $L = 15$: $k$ & $L = 15$: Warning TPR / FPR (\%)\\
+ & & \multicolumn{3}{c}{Threshold} & \multicolumn{3}{c}{TPR / FPR (\%)}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Outer fold & RED / non-RED & Advisory & Watch & Warning & Advisory & Watch & Warning\\
 \midrule
-1 & 50 & 44.4 / 0.0 & 8 & 48.1 / 0.0\\
-2 & 50 & 25.9 / 0.0 & 7 & 33.3 / 0.0\\
-3 & 8 & 34.6 / 38.5 & 8 & 57.7 / 38.5\\
-4 & 50 & 26.9 / 7.7 & 7 & 30.8 / 7.7\\
-5 & 40 & 23.1 / 0.0 & 7 & 30.8 / 0.0\\
+1 & 27 / 12 & 0.113 & 0.171 & 0.170 & 81.5 / 8.3 & 63.0 / 8.3 & 55.6 / 0.0\\
+2 & 27 / 12 & 0.099 & 0.171 & 0.170 & 77.8 / 33.3 & 51.9 / 8.3 & 40.7 / 0.0\\
+3 & 26 / 13 & 0.087 & 0.137 & 0.107 & 80.8 / 69.2 & 73.1 / 38.5 & 61.5 / 38.5\\
+4 & 26 / 13 & 0.099 & 0.171 & 0.135 & 80.8 / 30.8 & 65.4 / 7.7 & 53.8 / 7.7\\
+5 & 26 / 12 & 0.113 & 0.177 & 0.170 & 84.6 / 8.3 & 61.5 / 0.0 & 38.5 / 0.0\\
 \bottomrule
 \end{tabular}\end{adjustbox}
 \end{table}
 
 \subsection{Computation time}
-\begin{updtextblock}
-Table~\ref{tab:time} reports the computation time of the prediction part of the study on a machine with 4 virtual CPUs (Intel Xeon, 2.80 GHz) and 16 GB of memory. Almost all of the time is spent in the leave-one-out computation of the survival curves, and 98\% of each iteration is spent refitting MissForest; the automatic selection of the warning points takes about 10 seconds for each minimum lead time, most of it for the 2000 bootstrap resamples, because it reuses these curves.
+Table~\ref{tab:time} reports the computation time of the prediction part of the study on a machine with 4 virtual CPUs (Intel Xeon, 2.80 GHz) and 16 GB of memory. Almost all of the time is spent in the leave-one-out computation of the survival curves, and 98\% of each iteration is spent refitting MissForest; the automatic selection of the warning points takes less than half a second because it reuses these curves.
 
 \begin{table}[H]
 \centering
@@ -893,8 +850,8 @@ Part & Per fold & Total\\
 1. Survival curves, LOOCV with 194 folds & 129.6 $\pm$ 31.9 s (60--239 s)\textsuperscript{a} & 6.99 h\\
 \quad of which MissForest (fit on 193 countries, impute the held-out one) & 126.7 s (98\%) & \\
 \quad of which Cox fit and prediction & 2.9 s & \\
-2. Warning points, shared window, $L = 30$ days (nested CV, bootstrap, final rule) & about 0.19 s per outer fold & 9.7 s\\
-2. Warning points, shared window, $L = 15$ days (nested CV, bootstrap, final rule) & about 0.17 s per outer fold & 9.1 s\\
+2. Warning points, $L = 30$ days (nested CV, bootstrap, final rule) & & 0.40 s\\
+2. Warning points, $L = 15$ days (nested CV, bootstrap, final rule) & & 0.18 s\\
 \bottomrule
 \end{tabular}\end{adjustbox}
 

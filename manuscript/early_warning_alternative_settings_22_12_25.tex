@@ -1,0 +1,170 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage{adjustbox}
+\usepackage{caption}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=black]{hyperref}
+\graphicspath{{figures/}}
+
+\title{Early warning system on the 194 countries:\\ alternative definitions of the alert levels}
+\author{Supporting report to the manuscript of December 22, 2026 (not part of the paper)}
+\date{December 24, 2026}
+
+\begin{document}
+\maketitle
+
+\section{Purpose}
+The manuscript (\texttt{manuscript\_22\_12\_25.tex}) defines the three alert levels by prediction horizons: the Advisory, Watch and Warning levels monitor the predicted probability of reaching RED within 90, 60 and 30 days, $P(t,h) = 1 - S(t+h)/S(t)$. This report gathers the results of the other definitions that were evaluated on the same 194 countries and are not included in the paper:
+\begin{enumerate}
+\item \textbf{Shared window $k$} (the definition of the earlier versions of the paper). The score is the increase of the predicted risk over the previous $k$ days, $R(t,k) = 1 - S(t)/S(t-k)$. One window is shared by the three levels and chosen to maximize the mean detection rate of the three levels, $k^* = \min\{k \in \mathcal{K} : \overline{\mathrm{TPR}}(k) \ge \max_{k'} \overline{\mathrm{TPR}}(k') - \varepsilon\}$, with $\mathcal{K} = \{7,\dots,150\}$ days and $\varepsilon = 0.01$.
+\item \textbf{One window per level.} The same score, but each level $\ell$ has its own window, chosen with the same tolerance rule on its own detection rate, $k_\ell^* = \min\{k \in \mathcal{K} : \mathrm{TPR}_\ell(k) \ge \max_{k'} \mathrm{TPR}_\ell(k') - \varepsilon\}$.
+\item \textbf{Prediction horizons} (the definition of the paper), given for comparison.
+\end{enumerate}
+In all definitions, the threshold of each level is the order statistic of rank $\lceil (1-\alpha_\ell)(n_0+1)\rceil$ of the highest scores of the $n_0$ non-RED countries over their admissible days, with $\alpha_\ell = 30\%$, 15\% and 10\%; a RED country is detected if a warning is issued at least $L$ days before its transition ($L = 30$ or 15 days). The performance is estimated by stratified nested 5-fold cross-validation (seed 42), with 95\% confidence intervals from 2000 bootstrap resamples of countries, on the leave-one-out survival curves of the 194 countries (in-fold MissForest; C-index 0.832). Outcomes are observed until 31 December 2022: 132 RED and 62 non-RED countries.
+
+Each definition is evaluated with \emph{full-stage covariates} (the stage summaries of the time-dependent covariates over the whole stage, as in the survival curves of the paper) and with \emph{covariates known at day $t$} (the summaries computed from the days up to $t$ only, as in prospective use).
+
+\section{Performance of the three definitions}
+\begin{table}[H]
+\centering
+\caption{Nested 5-fold cross-validation of the three definitions (held-out countries pooled). Window or horizon: final rule selected on all 194 countries. TPR, FPR and ALT are given for the Advisory / Watch / Warning levels.}
+\label{tab:settings}
+\small
+\begin{adjustbox}{max width=\textwidth}\begin{tabular}{clllccc}
+\toprule
+$L$ & Definition & Covariates & Window $k$ / horizon $h$ (days) & TPR (\%) & FPR (\%) & ALT (days)\\
+\midrule
+30 & 1. Shared window $k$ & full-stage covariates & 7 & 56.8 / 35.6 / 31.1 & 30.6 / 12.9 / 9.7 & 139 / 123 / 119\\
+30 & 2. Window $k_\ell$ per level & full-stage covariates & 7 / 50 / 36 & 59.1 / 34.8 / 33.3 & 29.0 / 12.9 / 9.7 & 134 / 123 / 114\\
+30 & 3. Horizon $h_\ell$ & full-stage covariates & 90 / 60 / 30 & 81.1 / 62.9 / 50.0 & 30.6 / 12.9 / 9.7 & 179 / 129 / 104\\
+\midrule
+30 & 1. Shared window $k$ & covariates known at $t$ & 7 & 65.2 / 37.9 / 25.8 & 29.0 / 14.5 / 9.7 & 209 / 204 / 177\\
+30 & 2. Window $k_\ell$ per level & covariates known at $t$ & 43 / 43 / 106 & 65.9 / 38.6 / 28.8 & 29.0 / 14.5 / 9.7 & 207 / 209 / 203\\
+30 & 3. Horizon $h_\ell$ & covariates known at $t$ & 90 / 60 / 30 & 80.3 / 55.3 / 33.3 & 29.0 / 16.1 / 9.7 & 236 / 178 / 164\\
+\midrule\midrule
+15 & 1. Shared window $k$ & full-stage covariates & 8 & 63.6 / 44.7 / 40.2 & 29.0 / 11.3 / 9.7 & 126 / 98 / 96\\
+15 & 2. Window $k_\ell$ per level & full-stage covariates & 8 / 8 / 12 & 63.6 / 44.7 / 40.2 & 29.0 / 11.3 / 9.7 & 125 / 101 / 99\\
+15 & 3. Horizon $h_\ell$ & full-stage covariates & 90 / 60 / 30 & 81.8 / 65.2 / 56.8 & 30.6 / 12.9 / 9.7 & 177 / 125 / 94\\
+\midrule
+15 & 1. Shared window $k$ & covariates known at $t$ & 7 & 68.9 / 40.2 / 28.8 & 29.0 / 14.5 / 9.7 & 198 / 178 / 171\\
+15 & 2. Window $k_\ell$ per level & covariates known at $t$ & 7 / 43 / 106 & 69.7 / 42.4 / 33.3 & 29.0 / 14.5 / 9.7 & 201 / 187 / 178\\
+15 & 3. Horizon $h_\ell$ & covariates known at $t$ & 90 / 60 / 30 & 81.8 / 59.8 / 39.4 & 29.0 / 16.1 / 9.7 & 232 / 166 / 142\\
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig_nested_cv_performance_pop100k.png}
+\caption{TPR (left) and FPR (right) on held-out countries in nested cross-validation, with 95\% bootstrap intervals; dotted lines: prespecified false-alarm rates. Top: $L = 30$ days; bottom: $L = 15$ days.}
+\label{fig:perf}
+\end{figure}
+
+\begin{itemize}
+\item \textbf{Shared window.} The detection rate is almost flat in $k$ (Figure~\ref{fig:tprk}): the mean detection rate varies between 0.38 and 0.41 for windows of 7 to 150 days, and the tolerance rule retains the shortest window, $k^* = 7$ days for $L = 30$ ($k^* = 8$ days for $L = 15$). The thresholds are 0.025, 0.049 and 0.056 ($L = 30$) and 0.035, 0.066 and 0.077 ($L = 15$). The three levels detect 57\%, 36\% and 31\% of the transitions ($L = 30$) and 64\%, 45\% and 40\% ($L = 15$), with false-alarm rates close to the prespecified rates (Table~\ref{tab:shared}).
+\item \textbf{One window per level.} The Advisory level keeps the one-week window, and the Watch and Warning levels, with windows of 50 and 36 days, detect 35\% and 33\% of the transitions ($L = 30$), against 36\% and 31\% with the shared window. The definition changes little.
+\item \textbf{Prediction horizons.} At the same false-alarm rates, the three levels detect 81\%, 63\% and 50\% of the transitions ($L = 30$; 82\%, 65\% and 57\% for $L = 15$), that is 19 to 27 percentage points more than the shared window, and the confidence intervals of the two definitions do not overlap for any of the three levels.
+\item \textbf{Covariates known at day $t$.} With the shared window, the three levels detect 65\%, 38\% and 26\% of the transitions ($L = 30$); with the horizons, 80\%, 55\% and 33\%. The advantage of the horizons does not come from the covariate values observed after day $t$.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Shared window (definition 1), full-stage covariates: performance in nested 5-fold cross-validation (95\% bootstrap confidence intervals in brackets). Final rule: $k^* = 7$ days, thresholds 0.025, 0.049 and 0.056 for $L = 30$; $k^* = 8$ days, thresholds 0.035, 0.066 and 0.077 for $L = 15$.}
+\label{tab:shared}
+\small
+\begin{tabular}{llccc}
+\toprule
+Minimum lead time & Level (false-alarm rate $\alpha_\ell$) & TPR (\%) & FPR (\%) & ALT (days)\\
+\midrule
+\multirow{3}{*}{$L = 30$ days} & Advisory (30\%) & 56.8 (48.1--65.1) & 30.6 (19.0--42.2) & 139 (122--158)\\
+ & Watch (15\%) & 35.6 (27.4--44.2) & 12.9 (5.4--22.2) & 123 (101--149)\\
+ & Warning (10\%) & 31.1 (23.1--39.0) & 9.7 (3.0--17.4) & 119 (94--148)\\
+\midrule
+\multirow{3}{*}{$L = 15$ days} & Advisory (30\%) & 63.6 (55.4--72.0) & 29.0 (17.6--40.4) & 126 (109--143)\\
+ & Watch (15\%) & 44.7 (36.4--53.5) & 11.3 (4.1--20.0) & 98 (78--120)\\
+ & Warning (10\%) & 40.2 (31.9--48.3) & 9.7 (3.0--17.4) & 96 (73--122)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig_tpr_vs_k_pop100k.png}
+\caption{Shared window: detection rate of each level against the window $k$, thresholds set on all 194 countries (full-stage covariates).}
+\label{fig:tprk}
+\end{figure}
+
+\section{Separation of the alert levels in time}
+With a one-week window, the Watch and Warning thresholds of the shared window are close (0.049 and 0.056), and a sharp increase of the predicted risk usually exceeds both on the same day. Table~\ref{tab:spacing} gives, for the RED countries warned at the three levels, the median number of days between consecutive alerts and the share of countries for which they fall on the same day. With the shared window or with one window per level, the Watch and Warning alerts coincide for about three quarters of these countries ($L = 30$, full-stage covariates), so that the three levels add little to each other. With the horizons, the alerts follow each other after a median of 51 and 30 days and coincide for only 1\% of the countries.
+
+\begin{table}[H]
+\centering
+\caption{Days between consecutive alerts for the RED countries warned at the three levels: median (share of countries with both alerts on the same day).}
+\label{tab:spacing}
+\small
+\begin{adjustbox}{max width=\textwidth}\begin{tabular}{cllccc}
+\toprule
+$L$ & Definition & Covariates & Countries & Advisory $\to$ Watch & Watch $\to$ Warning\\
+\midrule
+30 & 1. Shared window $k$ & full-stage & 41 & 7 (24.4\%) & 0 (73.2\%)\\
+30 & 2. Window $k_\ell$ per level & full-stage & 42 & 21 (4.8\%) & 0 (76.2\%)\\
+30 & 3. Horizon $h_\ell$ & full-stage & 71 & 51 (1.4\%) & 30 (1.4\%)\\
+\midrule
+30 & 1. Shared window $k$ & known at $t$ & 41 & 28 (4.9\%) & 31 (22.0\%)\\
+30 & 2. Window $k_\ell$ per level & known at $t$ & 44 & 21 (2.3\%) & 22 (4.5\%)\\
+30 & 3. Horizon $h_\ell$ & known at $t$ & 54 & 51 (1.9\%) & 30 (1.9\%)\\
+\midrule
+15 & 1. Shared window $k$ & full-stage & 53 & 14 (24.5\%) & 0 (69.8\%)\\
+15 & 2. Window $k_\ell$ per level & full-stage & 55 & 14 (23.6\%) & 0 (65.5\%)\\
+15 & 3. Horizon $h_\ell$ & full-stage & 79 & 51 (1.3\%) & 30 (1.3\%)\\
+\midrule
+15 & 1. Shared window $k$ & known at $t$ & 44 & 31 (4.5\%) & 31 (20.5\%)\\
+15 & 2. Window $k_\ell$ per level & known at $t$ & 47 & 21 (2.1\%) & 21 (8.5\%)\\
+15 & 3. Horizon $h_\ell$ & known at $t$ & 62 & 52 (1.6\%) & 30 (1.6\%)\\
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\section{Example: Japan}
+Japan reached RED on day 751 after its first reported case (late January 2022). With the shared one-week window, the three alerts are issued on the same day, day 639 (early October 2021), 112 days before the transition, when the weekly increase of the predicted risk exceeds the three thresholds at once. With the horizons, the Advisory, Watch and Warning alerts are issued on days 549, 600 and 630, that is 202, 151 and 121 days before the transition (Figure~\ref{fig:japan}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{fig9_examples_pop100k.png}
+\caption{Japan. Top: predicted survival curve with the alert days of the shared window (circles) and of the horizons (squares), and the RED transition (red cross). Middle: $R(t, 7)$ with the shared-window thresholds. Bottom: $P(t, h)$ for $h = 90$, 60 and 30 days with the horizon thresholds. The dotted vertical line marks 30 days before the transition.}
+\label{fig:japan}
+\end{figure}
+
+\section{Nested cross-validation of the shared window}
+\begin{table}[H]
+\centering
+\caption{Shared window (full-stage covariates): window selected in each outer fold and Warning level on the held-out countries of the fold (38--39 countries per fold: 26--27 RED, 12--13 non-RED).}
+\small
+\begin{tabular}{ccccc}
+\toprule
+Outer fold & $L = 30$: $k$ & $L = 30$: Warning TPR / FPR (\%) & $L = 15$: $k$ & $L = 15$: Warning TPR / FPR (\%)\\
+\midrule
+1 & 50 & 44.4 / 0.0 & 8 & 48.1 / 0.0\\
+2 & 50 & 25.9 / 0.0 & 7 & 33.3 / 0.0\\
+3 & 8 & 34.6 / 38.5 & 8 & 57.7 / 38.5\\
+4 & 50 & 26.9 / 7.7 & 7 & 30.8 / 7.7\\
+5 & 40 & 23.1 / 0.0 & 7 & 30.8 / 0.0\\
+\bottomrule
+\end{tabular}
+\end{table}
+The selected window varies between folds (from 8 to 50 days with $L = 30$, 7 or 8 days with $L = 15$) because the detection rate is almost flat in $k$.
+
+\section{Comparison with the previous analysis (230 countries)}
+In the previous version of the paper (230 countries and territories, uncorrected RED dates, cutting point 561 days), the shared window was $k^* = 29$ days and the three levels detected 60\%, 51\% and 41\% of the transitions ($L = 30$) with false-alarm rates of 32\%, 16\% and 10\%. On the 194 countries, the shared window detects fewer transitions at the Watch and Warning levels (36\% and 31\%), mainly because the selected window is now one week, for which the Watch and Warning thresholds almost coincide. The horizon definition retained in the paper detects more transitions than either.
+
+\section*{Files}
+Results: \texttt{results/early\_warning\_pop100k/} (\texttt{comparison\_performance.csv}, \texttt{comparison\_spacing.csv}, one folder per definition, covariate mode and $L$). Scripts: \texttt{scripts/run\_loocv\_pop100k.py}, \texttt{scripts/run\_early\_warning\_pop100k.py}, \texttt{scripts/manuscript\_assets\_ews\_pop100k.py}. The version of the manuscript with the shared window as the main definition is kept as \texttt{manuscript/manuscript\_22\_12\_25\_shared\_k.tex}.
+
+\end{document}
