@@ -21,7 +21,7 @@
 \usepackage{tikz}
 \usepackage{pifont}
 \usetikzlibrary{shapes.geometric}
-\usetikzlibrary{positioning,arrows.meta}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc}
 \usepackage{caption}
 \usepackage{subcaption}
 \usepackage{algorithm}
@@ -93,7 +93,7 @@ The main contributions of this study are as follows.
 The rest of the paper is organized as follows. Section 2 introduces the process of constructing a Covid-19 survival dataset\new{ and its geographical overview}. The time-varying Cox model and auto-tuning algorithm are introduced by section \new{3, together with the automatic selection of the early warning points}. Section \new{4} discusses the significant factors identified by the fitted model and presents the proposed early warning system\new{}. Finally, section \new{5} provides some conclusions and discussions.
 
 \section{\new{Covid-19 dataset}}\label{sec:data}
-\subsection{\upd{Data aggregation}}\label{sec:aggregation}
+\paragraph{\upd{Data aggregation.}}
 The dataset was mainly aggregated from three trustful public sources: Our World in Data (OWID) \citep{who2025}, World Bank (WB)\citep{worldbank2021} and Economist Inteligence (EUI) \citep{eiu2024}. First, we used daily data from OWID to extract the demographic and epidemic profiles of 255 countries and territories. The dataset was then enriched by adding the economic classification from the world bank data and country's democracy information retrieved from EUI. The dataset comprises 370691 rows for 255 countries, with 10 features recorded from the start of the COVID-19 pandemic, covering data collected from January 2020 to June 2024. \new{Figure~\ref{fig:sources} summarizes the data aggregation and the definition of the time-to-event data.}
 
 \begin{figure}[!tbp]
@@ -103,13 +103,13 @@ The dataset was mainly aggregated from three trustful public sources: Our World 
 \label{fig:sources}
 \end{figure}
 
-\subsection{\upd{Time-to-event definition}}\label{sec:tte}
+\paragraph{\upd{Time-to-event definition.}}
 The COVID-19 dataset was then arranged into a survival data format, which consists of three components: event, duration, and features. Our study was based on the research of Harvard's Global Health Institute and Edmond J. Safra Center for Ethics which informed a new COVID Risk Level map. This research displays the COVID risks in four levels of green, yellow, orange, and red based on daily new infection rates \citep{harvard2020}. In our study, we are interested in countries in
 the green zone which had the daily new cases per million people less than 10 and countries in the red zone which had the daily new cases per million people exceeded 250. Therefore, the variable \textbf{new cases smoothed per million} (NCSPM) is the key to construct our survival dataset. For each country or territory, we defined the \textit{Duration} which is the number of days once a country reported its first infected case ($NCSPM > 0$) until it was classified as a red region ($NCSPM > 250$), or until the end of the study period if the country hasn't yet been in RED. The \textit{Event} was defined as the country transiting into the red region. Since 11 countries were recorded as having no reported first cases of infection, so we retained only 232 countries with 6 time-independent features and 4 time-dependent features in our study. The details of variables of the dataset are given in table~\ref{tab:indep} and table~\ref{tab:dep} of the supplementary.
 
-\subsection{\upd{Optimal ending point}}\label{sec:endpoint}
+\paragraph{\upd{Optimal ending point.}}
 \begin{newtextblock}
-Although the collected data extend to June 2024, the study period was restricted to January 2020 -- 30 June 2022. As shown in Figure~\ref{fig:studyperiod}, \upd{129 of the 132 transitions to RED (98\%) of the countries retained in the analysis} had occurred by 30 June 2022 and none occurred after December 2022 (the remaining \upd{3, Micronesia, Guatemala and China,} occurred between July and December 2022), whereas the time-dependent covariates were increasingly unreported afterwards (total tests are no longer reported from July 2022). Extending the follow-up to 2024 would mainly add about two years of imputed covariates for countries that were no longer at risk of a first transition. Countries that reached RED after 30 June 2022 were therefore censored at that date in the survival model (their later transition is only used to evaluate the early warning system, section~\ref{sec:ews}), and the territories whose first case was reported after it were excluded \upd{(section~\ref{sec:filters})}.
+Although the collected data extend to June 2024, the study period was restricted to January 2020 -- 30 June 2022. As shown in Figure~\ref{fig:studyperiod}, \upd{129 of the 132 transitions to RED (98\%) of the countries retained in the analysis} had occurred by 30 June 2022 and none occurred after December 2022 (the remaining \upd{3, Micronesia, Guatemala and China,} occurred between July and December 2022), whereas the time-dependent covariates were increasingly unreported afterwards (total tests are no longer reported from July 2022). Extending the follow-up to 2024 would mainly add about two years of imputed covariates for countries that were no longer at risk of a first transition. Countries that reached RED after 30 June 2022 were therefore censored at that date in the survival model (their later transition is only used to evaluate the early warning system, section~\ref{sec:ews}), and the territories whose first case was reported after it were excluded \upd{(see the observation filters below)}.
 \end{newtextblock}
 
 \begin{figure}[!tbp]
@@ -119,14 +119,14 @@ Although the collected data extend to June 2024, the study period was restricted
 \label{fig:studyperiod}
 \end{figure}
 
-\subsection{\upd{Data reliability}}\label{sec:reliability}
+\paragraph{\upd{Data reliability.}}
 Combining four large datasets from different sources into one survival dataset posed many challenges, two keys of which were data reliability and data missing. \upd{For the reliability,} we aim to analyze the effect of Covid-19 in the international scope, which arise the problem of unreliable data, especially those data that have significant impact on our analyses. For example, the data about the first case of Covid-19 recorded by OWID may not be the same as the data recorded by the World Health Organization (WHO) or other sources, which lead to the late or early of the time-in-risk of that country when analysis the survival time.
 
 \begin{updtextblock}
 To make the RED dates reliable, the RED date of every country was compared with the date obtained from the case counts of the Johns Hopkins University (JHU) repository \citep{dong2020}. The two sources agree within 7 days for 138 of the 166 countries that reached RED in both; most of the remaining differences come from weekly versus daily smoothing near the threshold or from tiny case counts. Two retained countries had a RED date caused by a reporting artefact in the WHO-based OWID series and were corrected (section~\ref{sec:quality} of the supplementary): Estonia, whose weekly count of 29 March 2020 is about sixteen times the JHU count (5,570 instead of 353 cases), so that its RED date moves from day 28 to day 280 (December 2020), and Botswana, whose backlog of cases reported in late February 2021 is spread over the weeks of the backlog, so that its RED date moves from day 329 to day 385 (April 2021).
 \end{updtextblock}
 
-\subsection{\upd{Observation filters}}\label{sec:filters}
+\paragraph{\upd{Observation filters.}}
 \begin{updtextblock}
 Starting from the 232 countries and territories with a reported first case, two filters were applied. First, the two territories whose first case was reported after the end of the study period (Pitcairn and Saint Helena) were excluded, leaving 230 countries and territories.
 
@@ -142,7 +142,7 @@ Second, countries and territories with fewer than 100,000 inhabitants were exclu
 
 Figure~\ref{fig:map} shows the geographical map of event and censored regions. We observed that until \new{June 2022} the Covid-19 pandemic affected almost countries/territories over the world, especially in Europe and in Americas. The outbreaks in Western Europe and the Middle Americas were particularly severe, with dense tiny crosses showing rapid development of the pandemic. In contrast, the Africa is less affected by the pandemic, almost territories in Africa have not undergone the red threshold. Table~\ref{tab:summary} of the supplementary shows a summary of data features. The categorical variables are recorded as frequencies and continuous variables are summarized by \new{mean values followed by their 95\% confidence intervals} in the parentheses. The variable Period from 1 to 4 are corresponding to the quartile intervals of the study time, which is \new{up to 908 days after the first reported case (January 2020 to June 2022)}.
 
-\subsection{\upd{Missing value imputation}}\label{sec:imputationmain}
+\paragraph{\upd{Missing value imputation.}}
 \upd{The second key challenge is the data missingness.} The issue of missing values may be the results of inconsistency and homogeneity among datasets, or it may be the case that those values are actually nonexistent. For example, some countries in the same international organization, such as England, Northern Ireland, Scotland and Wales, are recorded as one country in OWID, but they are recorded as four different countries in the World Bank dataset. This leads to the problem of homogeneity among countries, which is very important for our analyses and the need to find another resource to ensure the homogeneity of the data. Furthermore, the inconsistency in the data collection between different single countries and different resource may raise the challenge in combining process. Some statistics have different collection mechanism such as recorded by days, or by weeks, or by months. Beside, some data may be recorded earlier in the stage of the pandemic, while others may be recorded later. All of this issues leads to the problem of missing data when merging in the final datasets. We will make further investigation through analyzing the data pattern and proposing a two-stage missing value imputation. The details of data reprocessing are given in section~\ref{sec:missing} and section~\ref{sec:imputation}
 
 \FloatBarrier
@@ -244,6 +244,15 @@ where $M_{(1)\ell} \le \dots \le M_{(n_0)\ell}$ are the sorted scores of the non
 and its lead time is $D_i - \tau_{i,\ell} \ge L$. The average lead time (ALT) of a level is the mean lead time over the detected RED countries.
 
 Because the thresholds are selected on the same curves as those on which they are evaluated, their performance on these curves is optimistic. The selection rule was therefore evaluated by stratified nested 5-fold cross-validation \citep{varma2006}: in each outer fold, the three thresholds were selected on the training countries only and then applied once to the held-out countries; the results of the five held-out folds were pooled, and 95\% confidence intervals were obtained from 2000 bootstrap resamples of countries \citep{efron1993}. The final rule reported for practical use is obtained by applying the same selection to all 194 countries. The whole procedure is summarized in Algorithm~\ref{alg:ews}. We used false-alarm rates of 30\% (Advisory), 15\% (Watch) and 10\% (Warning), and report two minimum lead times, $L = 30$ and $L = 15$ days.
+
+\upd{Two cross-validation schemes are therefore combined, as shown in Figure~\ref{fig:cvscheme}. The leave-one-out cross-validation produces the risk scores: each country is scored by a model (imputation and piece-wise Cox model) fitted without it. The stratified nested 5-fold cross-validation uses these scores to select the thresholds and to estimate their performance on countries not used to select them.}
+
+\begin{figure}[!tbp]
+\centering
+\begin{adjustbox}{max width=\textwidth}\input{figures/fig_cv_scheme_pop100k.tex}\end{adjustbox}
+\caption{\upd{The two cross-validation schemes of the early warning system. (A) Leave-one-out cross-validation: in each of the 194 iterations, the imputation and the piece-wise Cox model are refitted on 193 countries, with the cut point and the penalty selected in section~\ref{sec:reg} kept fixed, and the held-out country is scored with the covariates known at each day. (B) Stratified nested 5-fold cross-validation on these scores: the thresholds are selected on four folds and applied once to the fifth, and the five held-out folds are pooled. (C) The final rule is obtained by applying the selection to all countries.}}
+\label{fig:cvscheme}
+\end{figure}
 
 \begin{algorithm}[H]
 \caption{Automatic selection of the early warning points}

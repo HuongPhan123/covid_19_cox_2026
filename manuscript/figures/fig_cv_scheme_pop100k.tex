@@ -1,0 +1,60 @@
+\begin{tikzpicture}[
+  font=\small, >={Stealth[length=2mm]},
+  cvpanel/.style={draw, rounded corners=3pt, inner sep=6pt, fill=#1},
+  cvstep/.style={draw, rounded corners=2pt, fill=white, align=center, inner sep=4pt, text width=#1},
+  cvtr/.style={draw, fill=blue!18, minimum width=4.2mm, minimum height=3.6mm, inner sep=0pt},
+  cvte/.style={draw, fill=red!45, minimum width=4.2mm, minimum height=3.6mm, inner sep=0pt},
+  cvdots/.style={minimum width=4.2mm, minimum height=3.6mm, inner sep=0pt}]
+
+% ---------- legend ----------
+\node[cvtr] (l1) at (0.3,0.6) {}; \node[anchor=west, font=\scriptsize] at (l1.east) {training};
+\node[cvte] (l2) at (2.0,0.6) {}; \node[anchor=west, font=\scriptsize] at (l2.east) {held out};
+
+% ---------- Panel A: LOOCV ----------
+\node[font=\bfseries, anchor=west] (Atitle) at (0,0) {(A) Leave-one-out CV: model and risk scores};
+\node[anchor=north west, font=\footnotesize] (Asub) at (Atitle.south west) {194 iterations, one held-out country $i$ per iteration};
+\begin{scope}[shift={($(Asub.south west)+(0,-0.45)$)}]
+\foreach \r/\k in {0/1,1/2,2/3} {
+  \foreach \c in {1,...,6} {
+    \ifnum\c=\k \node[cvte] at (0.45*\c-0.15, -0.45*\r) {}; \else \node[cvtr] at (0.45*\c-0.15, -0.45*\r) {}; \fi }
+  \node[cvdots] at (2.9, -0.45*\r) {$\cdots$};
+  \node[cvtr] at (3.45, -0.45*\r) {};
+  \node[anchor=west, font=\scriptsize] at (3.75, -0.45*\r) {iteration \k};
+}
+\node[cvdots] at (1.65,-1.25) {$\vdots$};
+\foreach \c in {1,...,6} { \node[cvtr] at (0.45*\c-0.15, -1.75) {}; }
+\node[cvdots] at (2.9,-1.75) {$\cdots$}; \node[cvte] (Alast) at (3.45,-1.75) {};
+\node[anchor=west, font=\scriptsize] at (3.75,-1.75) {iteration 194};
+\end{scope}
+\node[cvstep=7cm, anchor=north west] (A1) at ($(Asub.south west)+(6.0,-0.1)$) {Refit MissForest and the piece-wise Cox model on the \textbf{193 training countries} (cut point and penalty fixed)};
+\node[cvstep=7cm, below=3mm of A1] (A2) {Predict the curve $S_{i,t}$ of the held-out country with the covariates known at each day $t$ $\Rightarrow$ risk scores $P_i(t,h)$, $h=90,60,30$};
+\draw[->] (A1) -- (A2);
+\begin{scope}[on background layer]
+\node[cvpanel=gray!6, fit=(Atitle)(Asub)(Alast)(A1)(A2)] (PA) {};
+\end{scope}
+
+% ---------- Panel B: nested 5-fold CV ----------
+\node[font=\bfseries, anchor=north west] (Btitle) at ($(PA.south west)+(0.15,-1.3)$) {(B) Stratified nested 5-fold CV: thresholds and their performance};
+\node[anchor=north west, font=\footnotesize] (Bsub) at (Btitle.south west) {5 folds of 38--39 countries (26--27 RED, 12--13 non-RED), seed 42};
+\begin{scope}[shift={($(Bsub.south west)+(0,-0.45)$)}]
+\foreach \r in {1,...,5} {
+  \foreach \c in {1,...,5} {
+    \ifnum\c=\r \node[cvte, minimum width=7mm] at (0.75*\c-0.35, -0.45*\r+0.45) {}; \else \node[cvtr, minimum width=7mm] at (0.75*\c-0.35, -0.45*\r+0.45) {}; \fi }
+  \node[anchor=west, font=\scriptsize] (Bf\r) at (3.85, -0.45*\r+0.45) {outer fold \r};
+}
+\end{scope}
+\node[cvstep=7cm, anchor=north west] (B1) at ($(Bsub.south west)+(6.0,-0.1)$) {Select the three thresholds on the \textbf{training folds} ($\approx$155 countries): order statistic of the non-RED scores at false-alarm rates 30\%, 15\%, 10\%};
+\node[cvstep=7cm, below=3mm of B1] (B2) {Apply them once to the \textbf{held-out fold}: alarm days, lead times};
+\node[cvstep=7cm, below=3mm of B2] (B3) {Pool the 5 held-out folds $\Rightarrow$ TPR, FPR, ALT; 95\% CI from 2000 bootstrap resamples};
+\draw[->] (B1) -- (B2); \draw[->] (B2) -- (B3);
+\begin{scope}[on background layer]
+\node[cvpanel=gray!6, fit=(Btitle)(Bsub)(Bf5)(B1)(B3)] (PB) {};
+\end{scope}
+
+% ---------- Panel C: final rule ----------
+\node[cvstep=12.6cm, anchor=north west, fill=yellow!12] (C) at ($(PB.south west)+(0.15,-0.9)$) {\textbf{(C) Final rule:} the same selection applied to all 194 countries $\Rightarrow$ thresholds 0.223 (Advisory), 0.357 (Watch), 0.311 (Warning); its performance is the one estimated in (B)};
+
+% ---------- links ----------
+\draw[->, thick] (2.2,0|-PA.south) -- node[right, font=\scriptsize] {risk scores $P_i(t,h)$ of all 194 countries} (2.2,0|-PB.north);
+\draw[->, thick] (2.2,0|-PB.south) -- (2.2,0|-C.north);
+\end{tikzpicture}
