@@ -1,4 +1,4 @@
-\begin{thebibliography}{46}
+\begin{thebibliography}{52}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -72,6 +72,15 @@ David~L. Buckeridge.
 \newblock \emph{Journal of Biomedical Informatics}, 40\penalty0 (4):\penalty0
   370--379, 2007.
 
+\bibitem[Cardenas et~al.(2022)Cardenas, Hussain-Alkhateeb, Benitez-Valladares,
+  S{\'a}nchez-Tejeda, and Kroeger]{cardenas2022}
+Rocio Cardenas, Laith Hussain-Alkhateeb, David Benitez-Valladares, Gustavo
+  S{\'a}nchez-Tejeda, and Axel Kroeger.
+\newblock The early warning and response system ({EWARS-TDR}) for dengue
+  outbreaks: can it also be applied to chikungunya and {Z}ika outbreak warning?
+\newblock \emph{BMC Infectious Diseases}, 22\penalty0 (1):\penalty0 235, 2022.
+\newblock \doi{10.1186/s12879-022-07197-6}.
+
 \bibitem[Cawley and Talbot(2010)]{cawley2010}
 Gavin~C. Cawley and Nicola L.~C. Talbot.
 \newblock On over-fitting in model selection and subsequent selection bias in
@@ -144,6 +153,17 @@ K.~E. Henry, D.~N. Hager, P.~J. Pronovost, and S.~Saria.
   shock.
 \newblock \emph{Science Translational Medicine}, 7\penalty0 (299):\penalty0
   299ra122, 2015.
+
+\bibitem[Hussain-Alkhateeb et~al.(2018)Hussain-Alkhateeb, Kroeger, Olliaro,
+  Rockl{\"o}v, Sewe, Tejeda, Benitez, Gill, Hakim, Gomes~Carvalho, Bowman, and
+  Petzold]{hussainalkhateeb2018}
+Laith Hussain-Alkhateeb, Axel Kroeger, Piero Olliaro, Joacim Rockl{\"o}v,
+  Maquins~Odhiambo Sewe, Gustavo Tejeda, David Benitez, Balvinder Gill,
+  S.~Lokman Hakim, Roberta Gomes~Carvalho, Leigh Bowman, and Max Petzold.
+\newblock Early warning and response system ({EWARS}) for dengue outbreaks:
+  recent advancements towards widespread applications in critical settings.
+\newblock \emph{PLoS ONE}, 13\penalty0 (5):\penalty0 e0196811, 2018.
+\newblock \doi{10.1371/journal.pone.0196811}.
 
 \bibitem[Joshi et~al.(2026)Joshi, Wood, Chapman, Farrier, and
   Ingram]{joshi2026}
@@ -226,6 +246,14 @@ L.~Mitrev, A.~Banerjee, and N.~Van~Helmond.
   application of the limited failure population concept.
 \newblock \emph{Cureus}, 13\penalty0 (10), 2021.
 
+\bibitem[Mokhtar et~al.(2023)Mokhtar, Parpia, Lo, and Ndeffo-Mbah]{mokhtar2023}
+Sina Mokhtar, Alyssa~S. Parpia, Nathan~C. Lo, and Martial~L. Ndeffo-Mbah.
+\newblock Evaluation of the {US} definitions for coronavirus disease 2019
+  community risk levels.
+\newblock \emph{Clinical Infectious Diseases}, 76\penalty0 (8):\penalty0
+  1496--1499, 2023.
+\newblock \doi{10.1093/cid/ciac922}.
+
 \bibitem[Rigollet and Tong(2011)]{rigollet2011}
 Philippe Rigollet and Xin Tong.
 \newblock {Neyman-Pearson} classification, convexity and stochastic
@@ -247,6 +275,15 @@ G.~Salinas-Escudero, M.~F. Carrillo-Vega, V.~Granados-Garc{\'\i}a,
   S.~Mart{\'\i}nez-Valverde, F.~Toledano-Toledano, and J.~Gardu{\~n}o-Espinosa.
 \newblock A survival analysis of covid-19 in the mexican population.
 \newblock \emph{BMC public health}, 20:\penalty0 1--8, 2020.
+
+\bibitem[Salomon and Bilinski(2022)]{salomon2022}
+Joshua~A. Salomon and Alyssa Bilinski.
+\newblock Evaluating the performance of {C}enters for {D}isease {C}ontrol and
+  {P}revention {COVID-19} community levels as leading indicators of {COVID-19}
+  mortality.
+\newblock \emph{Annals of Internal Medicine}, 175\penalty0 (9):\penalty0
+  1240--1249, 2022.
+\newblock \doi{10.7326/M22-0803}.
 
 \bibitem[Smith et~al.(2013)Smith, Prytherch, Meredith, Schmidt, and
   Featherstone]{smith2013}
@@ -307,6 +344,29 @@ S.~Varma and R.~Simon.
 \newblock Bias in error estimation when using cross-validation for model
   selection.
 \newblock \emph{BMC Bioinformatics}, 7:\penalty0 91, 2006.
+
+\bibitem[Vega et~al.(2013)Vega, Lozano, Meerhoff, Snacken, Mott, Ortiz~de
+  Lejarazu, and Nunes]{vega2013}
+Tom{\'a}s Vega, Jose~Eugenio Lozano, Tamara Meerhoff, Ren{\'e} Snacken, Joshua
+  Mott, Raul Ortiz~de Lejarazu, and Baltazar Nunes.
+\newblock Influenza surveillance in {E}urope: establishing epidemic thresholds
+  by the moving epidemic method.
+\newblock \emph{Influenza and Other Respiratory Viruses}, 7\penalty0
+  (4):\penalty0 546--558, 2013.
+\newblock \doi{10.1111/j.1750-2659.2012.00422.x}.
+
+\bibitem[Vega et~al.(2015)Vega, Lozano, Meerhoff, Snacken, Beaut{\'e},
+  Jorgensen, Ortiz~de Lejarazu, Domegan, Mossong, Nielsen, Born, Larrauri, and
+  Brown]{vega2015}
+Tom{\'a}s Vega, Jos{\'e}~E. Lozano, Tamara Meerhoff, Ren{\'e} Snacken, Julien
+  Beaut{\'e}, Pernille Jorgensen, Ra{\'u}l Ortiz~de Lejarazu, Lisa Domegan,
+  Jo{\"e}l Mossong, Jens Nielsen, Rita Born, Amparo Larrauri, and Caroline
+  Brown.
+\newblock Influenza surveillance in {E}urope: comparing intensity levels
+  calculated using the moving epidemic method.
+\newblock \emph{Influenza and Other Respiratory Viruses}, 9\penalty0
+  (5):\penalty0 234--246, 2015.
+\newblock \doi{10.1111/irv.12330}.
 
 \bibitem[Vovk et~al.(2005)Vovk, Gammerman, and Shafer]{vovk2005}
 V.~Vovk, A.~Gammerman, and G.~Shafer.
